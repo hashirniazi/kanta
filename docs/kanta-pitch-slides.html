@@ -12,8 +12,8 @@
     --border: #DED4C3;
     --border-strong: #C9B99F;
     --ink: #18181B;
-    --muted: #4A463F;
-    --subtle: #6E675C;
+    --muted: #3F3B34;
+    --subtle: #5C554B;
     --amber: #B45309;
     --amber-bg: #FEF3C7;
     --green: #15663D;
@@ -51,7 +51,7 @@
     background: var(--cream);
     border: 1px solid var(--border);
     box-shadow: 0 18px 46px rgba(24, 24, 27, 0.12);
-    padding: 36px 46px 32px;
+    padding: 28px 38px 24px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -148,8 +148,8 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 24px;
-    padding-bottom: 14px;
+    gap: 20px;
+    padding-bottom: 12px;
     border-bottom: 2px solid var(--border);
   }
 
@@ -157,29 +157,29 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--amber);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   .eyebrow-tag {
     background: var(--amber-bg);
     color: var(--amber);
     border: 1px solid #F5D08A;
-    padding: 2px 10px;
+    padding: 2px 11px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 12.5px;
     letter-spacing: 0.05em;
   }
 
   h1 {
     font-size: 38px;
-    line-height: 1.12;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-weight: 900;
+    letter-spacing: -0.025em;
     color: var(--ink);
   }
 
@@ -202,8 +202,8 @@
   /* ================= SLIDE 1 ================= */
   .s1-body {
     display: grid;
-    grid-template-columns: 445px 1fr;
-    gap: 24px;
+    grid-template-columns: 498px 1fr;
+    gap: 20px;
     flex: 1;
     margin-top: 14px;
     min-height: 0;
@@ -213,16 +213,18 @@
     background: var(--card);
     border: 1.5px solid var(--border);
     border-radius: 18px;
-    padding: 12px;
+    padding: 10px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     height: 100%;
+    min-height: 0;
   }
 
   .photo-frame {
     width: 100%;
-    height: 416px;
+    flex: 1;
+    min-height: 0;
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid var(--border);
@@ -238,34 +240,36 @@
   }
 
   .photo-cap {
-    padding: 10px 4px 2px;
-    font-size: 13.5px;
-    font-weight: 600;
+    padding: 9px 4px 2px;
+    font-size: 14px;
+    font-weight: 700;
     color: var(--muted);
-    line-height: 1.35;
+    line-height: 1.32;
   }
 
   .s1-right {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
     height: 100%;
+    min-height: 0;
   }
 
   .stat-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
-    gap: 14px;
+    gap: 12px;
     flex: 1;
+    min-height: 0;
   }
 
   .stat-card {
     background: var(--card);
     border: 1.5px solid var(--border);
-    border-radius: 18px;
-    padding: 16px 20px;
+    border-radius: 16px;
+    padding: 16px 18px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -274,38 +278,38 @@
 
   .stat-num {
     font-size: 40px;
-    line-height: 1.05;
+    line-height: 1.04;
     font-weight: 900;
     letter-spacing: -0.025em;
     color: var(--amber);
   }
 
   .stat-label {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 800;
     color: var(--ink);
-    line-height: 1.2;
+    line-height: 1.18;
   }
 
   .stat-sub {
-    font-size: 15.5px;
-    font-weight: 500;
+    font-size: 16.5px;
+    font-weight: 600;
     color: var(--muted);
-    line-height: 1.38;
+    line-height: 1.34;
   }
 
   .hardware-banner {
     background: var(--green-bg);
-    border: 1.5px solid #B7DFC7;
+    border: 1.5px solid #A8D7BA;
     border-radius: 14px;
-    padding: 14px 20px;
+    padding: 12px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     color: var(--green);
-    font-size: 16.5px;
-    font-weight: 700;
+    font-size: 17px;
+    font-weight: 800;
   }
 
   .hardware-pill {
@@ -320,14 +324,43 @@
     white-space: nowrap;
   }
 
+  .s1-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--cream-soft);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 9px 18px;
+    margin-top: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .s1-foot .author {
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .s1-foot .track-badge {
+    background: var(--amber-bg);
+    border: 1px solid #F0C46E;
+    color: var(--amber);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
   /* ================= SLIDE 2 ================= */
   .s2-body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 12px;
+    gap: 16px;
     flex: 1;
-    margin-top: 14px;
+    margin-top: 16px;
     min-height: 0;
   }
 
@@ -335,22 +368,26 @@
     background: var(--card);
     border: 1.5px solid var(--border);
     border-radius: 20px;
-    padding: 15px 20px;
+    padding: 22px 24px;
     display: grid;
-    grid-template-columns: 168px 26px 158px 26px 176px 26px 1fr 26px 218px;
+    grid-template-columns: 178px 30px 206px 30px 1fr 30px 246px;
     align-items: center;
     gap: 4px;
+    flex: 1.18;
+    min-height: 0;
   }
 
   .arch-node {
     background: var(--cream);
     border: 1.5px solid var(--border-strong);
-    border-radius: 14px;
-    padding: 16px 12px;
+    border-radius: 16px;
+    padding: 24px 14px;
     text-align: center;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    justify-content: center;
+    gap: 7px;
+    height: 100%;
   }
 
   .arch-node.core {
@@ -359,30 +396,30 @@
   }
 
   .arch-kicker {
-    font-size: 11.5px;
-    font-weight: 800;
+    font-size: 13px;
+    font-weight: 900;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--amber);
   }
 
   .arch-title {
-    font-size: 17px;
-    font-weight: 800;
+    font-size: 21px;
+    font-weight: 900;
     color: var(--ink);
-    line-height: 1.2;
+    line-height: 1.18;
   }
 
   .arch-sub {
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: 15.5px;
+    font-weight: 700;
     color: var(--muted);
     line-height: 1.3;
   }
 
   .arrow {
     text-align: center;
-    font-size: 22px;
+    font-size: 26px;
     font-weight: 900;
     color: var(--amber);
   }
@@ -390,26 +427,32 @@
   .aws-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    height: 100%;
   }
 
   .aws-tile {
     background: var(--cream-soft);
     border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 13px;
+    border-radius: 14px;
+    padding: 16px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
   }
 
   .aws-name {
-    font-size: 15px;
-    font-weight: 800;
+    font-size: 19px;
+    font-weight: 900;
     color: var(--ink);
-    margin-bottom: 3px;
+    line-height: 1.15;
   }
 
   .aws-role {
-    font-size: 13.5px;
-    font-weight: 500;
+    font-size: 16px;
+    font-weight: 600;
     color: var(--muted);
     line-height: 1.28;
   }
@@ -417,13 +460,20 @@
   .outcomes {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    justify-content: space-between;
+    gap: 12px;
+    height: 100%;
   }
 
   .outcome-pill {
-    border-radius: 14px;
-    padding: 14px 14px;
+    flex: 1;
+    border-radius: 16px;
+    padding: 16px 18px;
     border: 1.5px solid;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
   }
 
   .outcome-pill.green {
@@ -439,14 +489,14 @@
   }
 
   .outcome-head {
-    font-size: 15.5px;
+    font-size: 19px;
     font-weight: 900;
-    margin-bottom: 3px;
+    line-height: 1.15;
   }
 
   .outcome-sub {
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: 15.5px;
+    font-weight: 700;
     color: var(--ink);
     line-height: 1.28;
   }
@@ -454,66 +504,48 @@
   .pillar-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    flex: 1;
+    gap: 16px;
+    flex: 0.88;
+    min-height: 0;
   }
 
   .pillar-card {
     background: var(--card);
     border: 1.5px solid var(--border);
     border-radius: 18px;
-    padding: 15px 20px;
+    padding: 20px 24px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
   }
 
   .pillar-badge {
     display: inline-block;
     width: fit-content;
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 13px;
+    font-weight: 900;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    padding: 3px 10px;
+    padding: 4px 12px;
     border-radius: 999px;
-    background: var(--cream-soft);
+    background: var(--amber-bg);
     color: var(--amber);
-    border: 1px solid var(--border);
+    border: 1px solid #F0C46E;
   }
 
   .pillar-title {
-    font-size: 21px;
-    font-weight: 800;
+    font-size: 24px;
+    font-weight: 900;
     color: var(--ink);
+    line-height: 1.15;
   }
 
   .pillar-text {
-    font-size: 16px;
-    font-weight: 500;
+    font-size: 18.5px;
+    font-weight: 600;
     color: var(--muted);
-    line-height: 1.4;
-  }
-
-  .demo-bar {
-    background: var(--ink);
-    color: var(--cream);
-    border-radius: 14px;
-    padding: 11px 22px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 15.5px;
-    font-weight: 700;
-  }
-
-  .demo-bar .tag {
-    color: #FCD34D;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    font-size: 13.5px;
-    font-weight: 800;
+    line-height: 1.38;
   }
 
   /* ================= SLIDE 3 ================= */
@@ -521,25 +553,29 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 18px;
+    gap: 12px;
     flex: 1;
-    margin-top: 18px;
+    margin-top: 12px;
+    min-height: 0;
   }
 
   .hero-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 14px;
+    flex: 0.85;
+    min-height: 0;
   }
 
   .hero-card {
     background: var(--card);
     border: 1.5px solid var(--border);
     border-radius: 18px;
-    padding: 20px 22px;
+    padding: 16px 20px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    justify-content: center;
+    gap: 5px;
   }
 
   .hero-card.accent {
@@ -548,11 +584,15 @@
   }
 
   .hero-val {
-    font-size: 42px;
-    line-height: 1.05;
+    font-size: 46px;
+    line-height: 1.04;
     font-weight: 900;
     letter-spacing: -0.025em;
     color: var(--ink);
+  }
+
+  .hero-val.lang {
+    font-size: 40px;
   }
 
   .hero-card.accent .hero-val {
@@ -560,34 +600,42 @@
   }
 
   .hero-title {
-    font-size: 18.5px;
-    font-weight: 800;
+    font-size: 21px;
+    font-weight: 900;
     color: var(--ink);
+    line-height: 1.18;
   }
 
   .hero-desc {
-    font-size: 15.5px;
-    font-weight: 500;
+    font-size: 17px;
+    font-weight: 600;
     color: var(--muted);
-    line-height: 1.38;
+    line-height: 1.35;
   }
 
   .bottom-row {
     display: grid;
-    grid-template-columns: 1fr 370px;
-    gap: 18px;
-    flex: 1;
+    grid-template-columns: 1fr 340px;
+    gap: 14px;
+    flex: 1.15;
+    min-height: 0;
   }
 
   .ground-card {
     background: var(--card);
     border: 1.5px solid var(--border);
     border-radius: 18px;
-    padding: 18px 24px;
+    padding: 16px 24px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 11px;
+    gap: 9px;
+  }
+
+  .ground-card h2 {
+    font-size: 23px;
+    font-weight: 900;
+    color: var(--ink);
   }
 
   .time-pill {
@@ -595,43 +643,36 @@
     border: 1px solid #F5D08A;
     color: var(--amber);
     border-radius: 10px;
-    padding: 7px 12px;
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.01em;
-  }
-
-  .ground-card h2 {
-    font-size: 21px;
-    font-weight: 800;
-    color: var(--ink);
-    margin-bottom: 2px;
+    padding: 7px 13px;
+    font-size: 15px;
+    font-weight: 900;
   }
 
   .ground-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 7px;
   }
 
   .ground-list li {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    font-size: 16.5px;
-    line-height: 1.38;
+    gap: 11px;
+    font-size: 17.5px;
+    line-height: 1.32;
     color: var(--muted);
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .ground-list strong {
     color: var(--ink);
+    font-weight: 800;
   }
 
   .dot {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
     border-radius: 999px;
     background: var(--amber);
     margin-top: 7px;
@@ -642,38 +683,38 @@
     background: var(--cream-soft);
     border: 1.5px solid var(--border-strong);
     border-radius: 18px;
-    padding: 20px 22px;
+    padding: 14px 18px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 11px;
+    gap: 8px;
   }
 
   .qr-wrap {
     background: #FFFFFF;
-    padding: 10px;
-    border-radius: 14px;
+    padding: 8px;
+    border-radius: 12px;
     border: 1.5px solid var(--border);
   }
 
   .qr-wrap img {
-    width: 132px;
-    height: 132px;
+    width: 142px;
+    height: 142px;
     display: block;
   }
 
   .qr-label {
-    font-size: 15px;
-    font-weight: 800;
+    font-size: 18px;
+    font-weight: 900;
     color: var(--ink);
   }
 
   .qr-urls {
     font-family: 'Consolas', 'JetBrains Mono', monospace;
-    font-size: 13.5px;
-    font-weight: 700;
+    font-size: 14.5px;
+    font-weight: 800;
     color: var(--amber);
     line-height: 1.45;
   }
@@ -682,12 +723,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 14.5px;
+    font-weight: 800;
     color: var(--subtle);
     padding-top: 10px;
-    margin-top: 10px;
-    border-top: 1px solid var(--border);
+    margin-top: 12px;
+    border-top: 1.5px solid var(--border);
   }
 </style>
 </head>
@@ -722,38 +763,38 @@
           <div class="stat-card">
             <div class="stat-num">60 / 40</div>
             <div class="stat-label">Day / Night Traffic Split</div>
-            <div class="stat-sub">HTVs enter Rawalpindi &amp; Islamabad after 10 PM while rural sites build all day — forcing 24-hour coverage.</div>
+            <div class="stat-sub">HTVs enter Rawalpindi &amp; Islamabad after 10 PM while rural sites build all day — forcing 24h yard coverage.</div>
           </div>
 
           <div class="stat-card">
             <div class="stat-num">21,000+</div>
             <div class="stat-label">Tickets on One Offline Disk</div>
-            <div class="stat-sub">Since mid-2022. Fear of disk loss forces a duplicate paper register &amp; manual empty-weight lookups.</div>
+            <div class="stat-sub">Zero cloud backup forces a duplicate paper register &amp; re-asking drivers for empty weights by hand.</div>
           </div>
 
           <div class="stat-card">
-            <div class="stat-num">PKR 45k</div>
-            <div class="stat-label">Monthly Pay Per Yard Employee</div>
-            <div class="stat-sub">Workers split duties across the yard; manual 4-digit plates &amp; <span class="mono">Paid: Y/N</span> cause leakage.</div>
+            <div class="stat-num">1 Less Task</div>
+            <div class="stat-label">Staff Juggle the Whole Yard</div>
+            <div class="stat-sub">Workers handle loading, stock &amp; sales — repetitive scale typing &amp; <span class="mono">Paid: Y/N</span> notes steal hours.</div>
           </div>
 
           <div class="stat-card">
-            <div class="stat-num">PKR 120–450</div>
-            <div class="stat-label">Per Weigh · Rented Fleets</div>
-            <div class="stat-sub">Buyers hire rented trucks per trip, so 1-weigh and 2-weigh trips bill the ordering customer&apos;s account.</div>
+            <div class="stat-num">Rented Fleets</div>
+            <div class="stat-label">No Fixed Fleet Ownership</div>
+            <div class="stat-sub">Buyers hire different trucks per load, so 1-weigh and 2-weigh trips must bill the ordering customer.</div>
           </div>
         </div>
 
         <div class="hardware-banner">
-          <span>Existing site hardware: <strong>2 CCTV cameras · 4 corner load cells · 1 ticket printer</strong></span>
+          <span>Already on site: <strong>2 CCTV cameras · 4 load cells · 1 ticket printer</strong></span>
           <span class="hardware-pill">Zero New Deck Hardware</span>
         </div>
       </div>
     </div>
 
-    <div class="slide-foot">
-      <span>Hashir Niazi · AWSome Build Hackathon 1.0 (GIKI × Ninety Nine Technologies)</span>
-      <span>Tracks: 01 Orders &amp; Operations · 02 Customers</span>
+    <div class="s1-foot">
+      <div><span class="author">Hashir Niazi</span> · AWSome Build Hackathon 1.0 (GIKI × Ninety Nine Technologies)</div>
+      <div class="track-badge">Tracks: 01 Orders &amp; Operations · 02 Customers</div>
     </div>
   </section>
 
@@ -780,18 +821,10 @@
 
         <div class="arrow">→</div>
 
-        <div class="arch-node">
-          <div class="arch-kicker">HTTPS Edge</div>
-          <div class="arch-title">CloudFront</div>
-          <div class="arch-sub">TLS 1.3 for live webcam</div>
-        </div>
-
-        <div class="arrow">→</div>
-
         <div class="arch-node core">
-          <div class="arch-kicker">App + Rules</div>
-          <div class="arch-title">EC2 (FastAPI)</div>
-          <div class="arch-sub">Deterministic Python rules</div>
+          <div class="arch-kicker">CloudFront → EC2</div>
+          <div class="arch-title">FastAPI + Rules</div>
+          <div class="arch-sub">HTTPS edge + Python check engine</div>
         </div>
 
         <div class="arrow">→</div>
@@ -799,19 +832,19 @@
         <div class="aws-grid">
           <div class="aws-tile">
             <div class="aws-name">Amazon Rekognition</div>
-            <div class="aws-role"><span class="mono">DetectText</span> plate OCR + bbox + confidence</div>
+            <div class="aws-role">Plate OCR + confidence bbox</div>
           </div>
           <div class="aws-tile">
             <div class="aws-name">Amazon S3 Vault</div>
-            <div class="aws-role">Private AES-256 JPEG photos &amp; 80mm PDF slips</div>
+            <div class="aws-role">Encrypted JPEG + 80mm PDFs</div>
           </div>
           <div class="aws-tile">
             <div class="aws-name">Amazon DynamoDB</div>
-            <div class="aws-role">5 tables: tickets, ledgers, tares, audit log</div>
+            <div class="aws-role">Ledgers, saved tares, audit log</div>
           </div>
           <div class="aws-tile">
             <div class="aws-name">Amazon SNS</div>
-            <div class="aws-role">Instant owner alerts on any flagged weigh</div>
+            <div class="aws-role">Instant owner red-flag alerts</div>
           </div>
         </div>
 
@@ -820,7 +853,7 @@
         <div class="outcomes">
           <div class="outcome-pill green">
             <div class="outcome-head">GREEN · Auto-Pass</div>
-            <div class="outcome-sub">Bills account + prints 80mm QR receipt</div>
+            <div class="outcome-sub">Bills account + 80mm QR receipt</div>
           </div>
           <div class="outcome-pill red">
             <div class="outcome-head">RED · Review Queue</div>
@@ -831,34 +864,28 @@
 
       <div class="pillar-grid">
         <div class="pillar-card">
-          <span class="pillar-badge">01 · Automation</span>
-          <div class="pillar-title">24h Trusted Fleet Auto-Pass</div>
-          <div class="pillar-text">Trusted plates pass with zero night attendant needed, while still printing the physical 80mm receipt drivers expect.</div>
+          <span class="pillar-badge">01 · Auto-Pass</span>
+          <div class="pillar-title">Zero Repetitive Entry</div>
+          <div class="pillar-text">Trusted plates pass 24/7 while drivers still get the printed 80mm receipt they expect.</div>
         </div>
 
         <div class="pillar-card">
           <span class="pillar-badge">02 · Cloud Backup</span>
-          <div class="pillar-title">S3 + DynamoDB Durability</div>
-          <div class="pillar-text">Replaces the duplicate handwritten paper register with encrypted off-site photos, PDFs, saved empty tares &amp; credit ledgers.</div>
+          <div class="pillar-title">No Paper Register</div>
+          <div class="pillar-text">Every snapshot, PDF slip, balance &amp; saved empty tare backed up in S3 and DynamoDB.</div>
         </div>
 
         <div class="pillar-card">
-          <span class="pillar-badge">03 · Control</span>
-          <div class="pillar-title">Human-in-the-Loop Guardrails</div>
-          <div class="pillar-text">Unknown or rented plates, tare drift &amp; credit-limit breaches pause Red; WhatsApp statements preview cleanly before sending.</div>
+          <span class="pillar-badge">03 · HITL Control</span>
+          <div class="pillar-title">Owner Approves Risk</div>
+          <div class="pillar-text">Unknown or rented plates pause Red; WhatsApp statements preview cleanly before sending.</div>
         </div>
-      </div>
-
-      <div class="demo-bar">
-        <span class="tag">Switching to Live Demo Now</span>
-        <span class="mono">https://d1qf11w0v6h9bk.cloudfront.net</span>
-        <span>Browser Console + Real-Time AWS Backend Logs</span>
       </div>
     </div>
 
     <div class="slide-foot">
-      <span>Provisioned with Terraform · Scoped Least-Privilege IAM Role on EC2</span>
-      <span>Tracks: 01 Orders &amp; Operations · 02 Customers</span>
+      <span>Hashir Niazi · Provisioned with Terraform · Scoped Least-Privilege IAM Role</span>
+      <span>Live: d1qf11w0v6h9bk.cloudfront.net</span>
     </div>
   </section>
 
@@ -879,27 +906,27 @@
       <div class="hero-row">
         <div class="hero-card accent">
           <div class="hero-val">9 / 9 Plates</div>
-          <div class="hero-title">Real Street ANPR Benchmark</div>
-          <div class="hero-desc">94.4%–100% live AWS Rekognition confidence across stacked Punjab &amp; ICT plates; non-vehicle screenshot safely rejected.</div>
+          <div class="hero-title">Real Street ANPR</div>
+          <div class="hero-desc">94.4%–100% live AWS Rekognition confidence; non-vehicle screen safely rejected.</div>
         </div>
 
         <div class="hero-card">
           <div class="hero-val">~$3–4 / mo</div>
-          <div class="hero-title">Est. Production AWS Cost</div>
-          <div class="hero-desc">~PKR 1,100/mo at 100 trucks/day vs. PKR 45,000/mo yard staff. Full 24h hackathon stack ran under $0.50.</div>
+          <div class="hero-title">Est. AWS Cost</div>
+          <div class="hero-desc">~PKR 1,100/mo at 100 trucks/day (&lt; $0.50 demo) — built for rural SMB budgets.</div>
         </div>
 
         <div class="hero-card">
-          <div class="hero-val">EN · Roman · اردو</div>
-          <div class="hero-title">Local Fit · Zero Manual Re-Entry</div>
-          <div class="hero-desc">&lt; 2s auto-pass &amp; 1-click WhatsApp statements eliminate duplicate registers &amp; tare lookups; RTL Urdu + 80mm slips.</div>
+          <div class="hero-val lang">EN · Roman · اردو</div>
+          <div class="hero-title">Built for Local Yards</div>
+          <div class="hero-desc">&lt; 2s auto-pass, 1-click WhatsApp billing, RTL Urdu &amp; 80mm QR slips.</div>
         </div>
       </div>
 
       <div class="bottom-row">
         <div class="ground-card">
           <h2>Built for Ground Reality &amp; Responsible Design</h2>
-          <div class="time-pill">Time &amp; Effort Saved: &lt; 2s auto-pass · 0 handwritten duplicate registers · 1-click WhatsApp recovery</div>
+          <div class="time-pill">Time &amp; Effort Saved: &lt; 2s auto-pass · 0 duplicate paper registers · 1-click WhatsApp recovery</div>
           <ul class="ground-list">
             <li>
               <span class="dot"></span>
@@ -930,7 +957,7 @@
     </div>
 
     <div class="slide-foot">
-      <span>Thank You — Ready for Questions &amp; Deep-Dive Walkthrough</span>
+      <span>Hashir Niazi · Thank You — Ready for Questions &amp; Walkthrough</span>
       <span>Kanta · AWSome Build Hackathon 1.0</span>
     </div>
   </section>
