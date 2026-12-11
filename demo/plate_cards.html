@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kanta Demo Plate Cards (Synthetic)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 24px; }
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    p { color: #94a3b8; font-size: 13px; margin-bottom: 18px; }
+    .custom-box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 24px; }
+    .custom-box input { padding: 8px 12px; font-size: 16px; font-weight: bold; text-transform: uppercase; border-radius: 8px; border: 1px solid #475569; width: 220px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; }
+    .card-wrap { background: #1e293b; border-radius: 16px; padding: 16px; border: 1px solid #334155; }
+    .plate { background: #ffffff; color: #0f172a; border: 6px solid #0f172a; border-radius: 14px; overflow: hidden; text-align: center; }
+    .prov { background: #166534; color: #ffffff; font-weight: 700; font-size: 16px; padding: 6px; letter-spacing: 2px; }
+    .num { font-size: 56px; font-weight: 900; letter-spacing: 3px; padding: 26px 10px; font-family: "Arial Black", Impact, sans-serif; }
+    .meta { margin-top: 10px; font-size: 12px; color: #cbd5e1; }
+    .meta strong { color: #fbbf24; }
+    @media print {
+      body { background: #ffffff; color: #000; }
+      .custom-box { display: none; }
+      .card-wrap { background: #fff; border: 1px solid #cbd5e1; break-inside: avoid; }
+      .meta { color: #334155; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Kanta Live Webcam Demo Plate Cards (Synthetic Data)</h1>
+  <p>Open this file on your phone (or print) and hold any card inside the Live Kanta webcam frame. You can also type any custom plate below for unscripted judge testing.</p>
+
+  <div class="custom-box">
+    <div style="margin-bottom:8px;font-size:13px;font-weight:bold;">Live Custom Plate (Hold Phone Up to Webcam):</div>
+    <input id="customInput" value="ICT-902" oninput="document.getElementById('customPlate').textContent = this.value.toUpperCase() || 'ICT-902'" />
+    <div class="plate" style="margin-top:14px;max-width:420px;">
+      <div class="prov">ISLAMABAD</div>
+      <div class="num" id="customPlate">ICT-902</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card-wrap">
+      <div class="plate">
+        <div class="prov">ISLAMABAD</div>
+        <div class="num">ICT-902</div>
+      </div>
+      <div class="meta"><strong>Trusted 10-Wheeler:</strong> Al-Madina Builders · Baseline Tare 6,400 kg. Try 28,450 kg -> GREEN auto-pass.</div>
+    </div>
+
+    <div class="card-wrap">
+      <div class="plate">
+        <div class="prov">PUNJAB</div>
+        <div class="num">LES-4421</div>
+      </div>
+      <div class="meta"><strong>Open 1st Weigh (11,200 kg):</strong> Potohar Steel & Pillars · Try 26,800 kg to close pair & compute Net 15,600 kg.</div>
+    </div>
+
+    <div class="card-wrap">
+      <div class="plate">
+        <div class="prov">PUNJAB</div>
+        <div class="num">RIK-771</div>
+      </div>
+      <div class="meta"><strong>Near Credit Limit:</strong> Margalla Crush Supply (PKR 1,900 / 2,000) -> RED CREDIT_LIMIT_EXCEEDED + SNS alert.</div>
+    </div>
+
+    <div class="card-wrap">
+      <div class="plate">
+        <div class="prov">KHYBER PAKHTUNKHWA</div>
+        <div class="num">KPK-884</div>
+      </div>
+      <div class="meta"><strong>Unregistered Truck:</strong> Not in Khata -> RED UNKNOWN_VEHICLE + SNS alert + Owner Review Queue.</div>
+    </div>
+  </div>
+</body>
+</html>

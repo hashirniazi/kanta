@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #090d12;
+    color: #f1f5f9;
+    font-family: "Inter", "Noto Sans Arabic", system-ui, sans-serif;
+  }
+
+  [dir="rtl"] body {
+    font-family: "Noto Sans Arabic", "Inter", system-ui, sans-serif;
+  }
+}
+
+.led-readout {
+  text-shadow: 0 0 18px rgba(16, 185, 129, 0.35), 0 0 4px rgba(16, 185, 129, 0.55);
+}
+
+.parchi-paper {
+  background-color: #fbfaf5;
+  color: #0f172a;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .parchi-printable,
+  .parchi-printable * {
+    visibility: visible !important;
+  }
+  .parchi-printable {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 80mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+  }
+  .rateboard-printable,
+  .rateboard-printable * {
+    visibility: visible !important;
+  }
+  .rateboard-printable {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
