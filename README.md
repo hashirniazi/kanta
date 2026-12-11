@@ -107,32 +107,7 @@ To verify real-world performance beyond synthetic cards, we tested **10 real-wor
 
 ---
 
-## 6. Side-by-Side Live Demo Walkthrough
-
-Open **Browser on the Left** (`https://d1qf11w0v6h9bk.cloudfront.net`) and **WSL Terminal on the Right** showing real-time ANSI pipeline logs (`[AWS S3]`, `[REKOGNITION]`, `[RULES]`/`[PAIRING]`, `[CHECKS]`, `[PDF + S3]`, `[DYNAMODB]`, `[AWS SNS]`, `[BEACON]`):
-
-1. **Start live log tail in WSL:**
-   ```bash
-   ./scripts/watch-logs.sh
-   ```
-   *(If presenting from new conference-room Wi-Fi, add `"$(curl -4 -s https://checkip.amazonaws.com)/32"` to `ssh_cidrs` in `terraform/terraform.tfvars` and run `terraform apply -auto-approve` in `terraform/`, **or** run `./scripts/dev.sh` + `./scripts/watch-logs.sh --local` locally against live AWS.)*
-2. **Test with `Real Photos`, `Plate Cards`, or Live Webcam (`demo/plate_cards.html`):**
-   - **`LEF-3503` (`Real Photos`)** or **`ICT-902` (`Plate Cards`)** → **GREEN** auto-pass (`Al-Madina Builders (Demo)`), generates S3 photo + 80mm PDF + QR, flips `/bay-display` Green.
-   - **`MN-385` (`Real Photos`)** → **GREEN** auto-pass (`Potohar Steel & Pillars (Demo)`).
-   - **`LES-4421` (`Plate Cards`)** at `26,800 kg` → Matches seeded 1st weigh (`11,200 kg`), calculates `Net = 15,600 kg` (`PKR 0` 2nd-weigh charge, included in flat weigh fee), closes pair (`BILLED TO ACCOUNT`).
-   - **`BRS-1500` (`Real Photos`)** or **`RIK-771` (`Plate Cards`)** → **RED** `CREDIT_LIMIT_EXCEEDED` (`PKR 1,900 / 2,000` limit) + **AWS SNS** alert.
-   - **`LEB-6635` (`Real Photos`)** or **`KPK-884` (`Plate Cards`)** → **RED** `UNKNOWN_VEHICLE` + **AWS SNS** alert → approve/register from **Review Queue**.
-3. **Human-in-the-Loop Accounts & WhatsApp:** Open **Accounts** → click **`Add`** to register a business + vehicles with per-vehicle **Default Tare (kg)**, or select an account → click **`Message on WhatsApp`** to review/edit the itemized `EN | Roman | اردو` statement before confirming dispatch.
-
-### Optional: Subscribe Your Email for Live SNS Red-Flag Alerts
-```bash
-aws sns subscribe   --region us-east-1   --topic-arn arn:aws:sns:us-east-1:608799855061:kanta-alerts   --protocol email   --notification-endpoint your-email@example.com
-```
-*(Confirm the AWS subscription email in your inbox, then trigger `LEB-6635`, `BRS-1500`, or `KPK-884`.)*
-
----
-
-## 7. Setup, Deploy & Mandatory Cleanup
+## 6. Setup, Deploy & Mandatory Cleanup
 
 ### Run Locally Against Live AWS
 ```bash
@@ -154,7 +129,7 @@ aws sns subscribe   --region us-east-1   --topic-arn arn:aws:sns:us-east-1:60879
 
 ---
 
-## 8. Hackathon Disclosures (Rules 1–4)
+## 7. Hackathon Disclosures (Rules 1–4)
 
 - **Rule 1 (AWS Usage):** Real live calls to **S3, Rekognition, DynamoDB, SNS, EC2, CloudFront, and scoped IAM** provisioned via **Terraform**.
 - **Rule 2 (Originality):** Built from scratch during *AWSome Build Hackathon 1.0* (11–12 Dec 2026).
