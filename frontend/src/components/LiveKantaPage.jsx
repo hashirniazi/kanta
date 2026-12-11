@@ -15,12 +15,12 @@ import PlateOverlayImage from "./PlateOverlayImage";
 import ParchiReceipt from "./ParchiReceipt";
 
 const COMMODITIES = [
-  "Weigh-Only (Kanta)",
-  "Saria (Deformed Steel)",
-  "Rebar Pillars (Precast)",
-  "Bajri (Crush)",
-  "Sand (Ravi)",
-  "Cement (OPC Bags)",
+  "Weigh-Only",
+  "Rebar / Steel",
+  "Precast Concrete Pillars",
+  "Crushed Stone",
+  "Sand",
+  "Cement (Bags)",
 ];
 
 const WEIGHT_PRESETS = [
@@ -61,6 +61,7 @@ export default function LiveKantaPage({
   const [errorMsg, setErrorMsg] = useState("");
   const [lastResult, setLastResult] = useState(null);
   const [samples, setSamples] = useState([]);
+  const [sampleGroup, setSampleGroup] = useState("irl");
 
   useEffect(() => {
     api.listSamples().then(setSamples).catch(() => {});
@@ -293,24 +294,52 @@ export default function LiveKantaPage({
             )}
           </div>
 
-          {/* Quick Demo Plate Buttons */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium text-slate-400">{t.live.sampleLabel}:</span>
-            {samples.map((s) => (
-              <button
-                key={s.name}
-                onClick={() => handleSamplePick(s.name)}
-                title={s.hint}
-                dir="ltr"
-                className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition ${
-                  sourceMode === "sample" && selectedSampleName === s.name
-                    ? "bg-amber-500 text-slate-950 border-amber-400 font-bold"
-                    : "bg-[#090d12] text-slate-300 border-[#233042] hover:border-amber-500/50"
-                }`}
-              >
-                {s.name}
-              </button>
-            ))}
+          {/* Compact Real Photos | Plate Cards Picker */}
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <div className="inline-flex bg-[#090d12] border border-[#233042] rounded-lg p-0.5 text-[11px]">
+                  {[
+                    { id: "irl", label: t.live.groupIrl },
+                    { id: "card", label: t.live.groupCards },
+                  ].map((g) => (
+                    <button
+                      key={g.id}
+                      onClick={() => setSampleGroup(g.id)}
+                      className={`px-2 py-0.5 rounded-md font-medium transition ${
+                        sampleGroup === g.id
+                          ? "bg-[#1b2432] text-amber-300"
+                          : "text-slate-400 hover:text-slate-200"
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+                {samples
+                  .filter((s) => (s.group || "card") === sampleGroup)
+                  .map((s) => (
+                    <button
+                      key={s.name}
+                      onClick={() => handleSamplePick(s.name)}
+                      title={s.hint}
+                      dir="ltr"
+                      className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition ${
+                        sourceMode === "sample" && selectedSampleName === s.name
+                          ? "bg-amber-500 text-slate-950 border-amber-400 font-bold"
+                          : "bg-[#090d12] text-slate-300 border-[#233042] hover:border-amber-500/50"
+                      }`}
+                    >
+                      {s.plate || s.name}
+                    </button>
+                  ))}
+              </div>
+            </div>
+            {sourceMode === "sample" && selectedSampleName && (
+              <div className="text-[11px] text-slate-400">
+                {samples.find((s) => s.name === selectedSampleName)?.hint}
+              </div>
+            )}
           </div>
         </div>
 

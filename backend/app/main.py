@@ -437,7 +437,7 @@ async def weigh_vehicle(
     image: UploadFile = File(...),
     weight_kg: float = Form(...),
     mode: str = Form("AUTO"),
-    commodity: str = Form("Weigh-Only (Kanta)"),
+    commodity: str = Form("Weigh-Only"),
     notes: str = Form(""),
     source: str = Form("webcam"),
     client_event_id: str = Form(""),
@@ -510,7 +510,7 @@ async def weigh_vehicle(
         "tare_kg": eval_out["tare_kg"],
         "net_kg": eval_out["net_kg"],
         "fee_pkr": eval_out["fee_pkr"],
-        "commodity": commodity or "Weigh-Only (Kanta)",
+        "commodity": commodity or "Weigh-Only",
         "notes": notes or "",
         "plate_key": plate_res["plate_key"],
         "display_plate": plate_res["display_plate"],
@@ -781,10 +781,62 @@ def qr_ticket(ticket_id: str, request: Request) -> Response:
 @app.get("/api/demo/samples")
 def list_demo_samples() -> list[dict[str, str]]:
     return [
-        {"name": "ICT-902", "label": "ICT-902 (Trusted 10-Wheeler)", "hint": "Try 28,450 kg or 6,400 kg"},
-        {"name": "LES-4421", "label": "LES-4421 (Open 1st Weigh @ 11,200 kg)", "hint": "Try 26,800 kg to pair 2nd weigh"},
-        {"name": "RIK-771", "label": "RIK-771 (Near Credit Limit)", "hint": "Triggers CREDIT_LIMIT_EXCEEDED"},
-        {"name": "KPK-884", "label": "KPK-884 (Unknown Truck)", "hint": "Triggers RED + AWS SNS alert"},
+        {
+            "name": "IRL-LEF-3503",
+            "plate": "LEF-3503",
+            "group": "irl",
+            "label": "LEF-3503 (Street Photo)",
+            "hint": "Trusted · Al-Madina Builders (Green auto-pass)",
+        },
+        {
+            "name": "IRL-MN-385",
+            "plate": "MN-385",
+            "group": "irl",
+            "label": "MN-385 (Street Photo)",
+            "hint": "Trusted · Potohar Steel & Pillars (Green auto-pass)",
+        },
+        {
+            "name": "IRL-BRS-1500",
+            "plate": "BRS-1500",
+            "group": "irl",
+            "label": "BRS-1500 (Street Photo)",
+            "hint": "Margalla Crush Supply · Near credit limit (Red + SNS)",
+        },
+        {
+            "name": "IRL-LEB-6635",
+            "plate": "LEB-6635",
+            "group": "irl",
+            "label": "LEB-6635 (Street Photo)",
+            "hint": "Unregistered vehicle · Holds in Review Queue (Red + SNS)",
+        },
+        {
+            "name": "ICT-902",
+            "plate": "ICT-902",
+            "group": "card",
+            "label": "ICT-902 (Trusted 10-Wheeler)",
+            "hint": "Try 28,450 kg or 6,400 kg (Green auto-pass)",
+        },
+        {
+            "name": "LES-4421",
+            "plate": "LES-4421",
+            "group": "card",
+            "label": "LES-4421 (Open 1st Weigh @ 11,200 kg)",
+            "hint": "Try 26,800 kg to close pair & calculate Net weight",
+        },
+        {
+            "name": "RIK-771",
+            "plate": "RIK-771",
+            "group": "card",
+            "label": "RIK-771 (Near Credit Limit)",
+            "hint": "Triggers CREDIT_LIMIT_EXCEEDED + SNS alert",
+        },
+        {
+            "name": "KPK-884",
+            "plate": "KPK-884",
+            "group": "card",
+            "label": "KPK-884 (Unknown Truck)",
+            "hint": "Triggers UNKNOWN_VEHICLE + SNS alert",
+        },
     ]
 
 

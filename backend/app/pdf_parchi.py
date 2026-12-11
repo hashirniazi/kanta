@@ -44,7 +44,7 @@ def build_parchi_pdf(event: dict[str, Any], kanta_name: str, location: str, veri
     row("Shift / Mode", f"{event.get('shift', 'DAY')} / {event.get('weigh_stage', 'FIRST')}")
     row("Vehicle Plate", str(event.get("display_plate", "UNREADABLE")), True)
     row("Vehicle Class", str(event.get("vehicle_type_label", "-")))
-    row("Party / Khata", str(event.get("party_name") or "Unassigned"))
+    row("Account", str(event.get("party_name") or "Unassigned"))
     row("Commodity", str(event.get("commodity", "Weigh-Only")))
 
     y -= 10
@@ -76,7 +76,7 @@ def build_parchi_pdf(event: dict[str, Any], kanta_name: str, location: str, veri
     fee = int(event.get("fee_pkr", 0))
     status = str(event.get("status", "PENDING_REVIEW"))
     status_label = {
-        "RECORDED_KHATA": "KHATA BILLED",
+        "RECORDED_KHATA": "BILLED TO ACCOUNT",
         "OPEN_FIRST_WEIGH": "OPEN 1ST WEIGH",
         "CASH_PAID": "CASH PAID",
         "PENDING_REVIEW": "PENDING REVIEW",

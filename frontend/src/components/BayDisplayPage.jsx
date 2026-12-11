@@ -93,7 +93,7 @@ export default function BayDisplayPage() {
           </div>
           <div className={`text-xl sm:text-3xl font-bold ${isGreen ? "text-emerald-300" : "text-red-300"}`}>
             {isGreen
-              ? "CLEARED — Take Printed Parchi & Proceed"
+              ? "CLEARED — Take Printed Receipt & Proceed"
               : "HOLD — Sent to Owner Review Queue"}
           </div>
           <div className="text-sm text-slate-300">

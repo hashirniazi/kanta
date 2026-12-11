@@ -52,13 +52,13 @@ def format_whatsapp_khata(
         lines.append("براہ کرم ادائیگی کی تصدیق فرما دیں۔ شکریہ!")
         lines.append("_[SYNTHETIC DEMO DATA]_")
     elif lang == "en":
-        lines.append(f"*{kanta_name} — Khata Statement*")
+        lines.append(f"*{kanta_name} — Account Statement*")
         lines.append(f"Assalam-o-Alaikum {party_name},")
         lines.append(f"Current Balance Due: *PKR {balance:,}* (Credit Limit: PKR {credit_limit:,})")
         lines.append("")
-        lines.append("*Recent Weigh Slips (Parchis):*")
+        lines.append("*Recent Weigh Receipts:*")
         if not recent:
-            lines.append("• No billed slips recorded yet.")
+            lines.append("• No billed receipts recorded yet.")
         for idx, ev in enumerate(recent, 1):
             wt = ev.get("net_kg") or ev.get("gross_kg") or 0
             ts = str(ev.get("timestamp_pkt", ""))[:16]
@@ -71,7 +71,7 @@ def format_whatsapp_khata(
             for p in payments:
                 lines.append(f"• PKR {int(p.get('amount_pkr', 0)):,} on {str(p.get('timestamp_pkt', ''))[:10]}")
         lines.append("")
-        lines.append("Please confirm settlement at your convenience. JazakAllah.")
+        lines.append("Please confirm settlement at your convenience. Thank you.")
         lines.append("_[SYNTHETIC DEMO DATA]_")
     else:  # roman urdu
         lines.append(f"*{kanta_name} — Khata Tafseel*")

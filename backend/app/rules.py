@@ -112,7 +112,7 @@ def evaluate_weigh(
 
     vtype_key = (vehicle or {}).get("vehicle_type") or "bedford_6w"
     rate = rates.get(vtype_key) or next(iter(rates.values()), {
-        "label_en": "6-Wheeler (Bedford / Mazda)",
+        "label_en": "6-Wheeler Truck",
         "fee_pkr": 500,
     })
 
@@ -182,7 +182,7 @@ def evaluate_weigh(
                 _make_flag(
                     "CREDIT_LIMIT_EXCEEDED",
                     "HIGH",
-                    f"Khata balance PKR {cur_bal:,.0f} + fee PKR {fee_pkr:,} exceeds credit limit PKR {limit:,.0f}.",
+                    f"Account balance PKR {cur_bal:,.0f} + fee PKR {fee_pkr:,} exceeds credit limit PKR {limit:,.0f}.",
                     f"Khata balance PKR {cur_bal:,.0f} + fee {fee_pkr:,} limit PKR {limit:,.0f} se barh gaya hai.",
                     f"کھاتہ بیلنس ({cur_bal:,.0f}) + فیس ({fee_pkr:,}) کریڈٹ حد ({limit:,.0f}) سے تجاوز کر گیا ہے۔",
                 )

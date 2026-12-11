@@ -80,7 +80,7 @@ function AddPartyModal({ rates, kantaId, t, onClose, onCreated }) {
         className="bg-[#111720] border border-[#233042] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-white">Add Khata Party & Fleet</h3>
+          <h3 className="text-base font-bold text-white">Add Business Account & Fleet</h3>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg bg-[#1b2432] text-slate-300">
             <X className="w-4 h-4" />
           </button>
@@ -93,7 +93,7 @@ function AddPartyModal({ rates, kantaId, t, onClose, onCreated }) {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Kohistan Saria Traders (Demo)"
+              placeholder="e.g., Margalla Steel Supply (Demo)"
               className="w-full bg-[#090d12] border border-[#233042] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
             />
           </div>
@@ -124,7 +124,7 @@ function AddPartyModal({ rates, kantaId, t, onClose, onCreated }) {
             <input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Night saria / rebar delivery contractor"
+              placeholder="Night-shift steel & stone contractor"
               className="w-full bg-[#090d12] border border-[#233042] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
             />
           </div>
@@ -219,7 +219,7 @@ function AddPartyModal({ rates, kantaId, t, onClose, onCreated }) {
             disabled={busy}
             className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs"
           >
-            {busy ? "Saving..." : "Save Party & Vehicles"}
+            {busy ? "Saving..." : "Save Account & Vehicles"}
           </button>
         </div>
       </form>
@@ -269,7 +269,7 @@ function WhatsAppModal({ kantaId, party, initialLang, onClose, onConfirmed }) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
             <MessageCircle className="w-4 h-4 text-emerald-400" />
-            Review WhatsApp Khata Statement (HITL)
+            Review WhatsApp Statement (HITL)
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg bg-[#1b2432] text-slate-300">
             <X className="w-4 h-4" />
@@ -619,7 +619,7 @@ export default function KhataPage({
               <input
                 value={payNote}
                 onChange={(e) => setPayNote(e.target.value)}
-                placeholder="Receipt / Cash / JazzCash note"
+                placeholder="Payment reference / cash note"
                 className="flex-1 min-w-[180px] bg-[#111720] border border-[#233042] rounded-lg px-3 py-1.5 text-xs text-white"
               />
               <button
@@ -767,7 +767,7 @@ export default function KhataPage({
                 <table className="w-full text-xs text-left">
                   <thead className="text-slate-400 border-b border-[#233042]">
                     <tr>
-                      <th className="py-2 px-3">Ticket</th>
+                      <th className="py-2 px-3">{t.parchi.ticket}</th>
                       <th className="py-2 px-3">Plate</th>
                       <th className="py-2 px-3">Weight</th>
                       <th className="py-2 px-3">Fee</th>
@@ -778,7 +778,7 @@ export default function KhataPage({
                     {partyEvents.length === 0 && (
                       <tr>
                         <td colSpan={5} className="py-4 text-center text-slate-500">
-                          No Khata-billed weigh events yet.
+                          No account-billed weigh events yet.
                         </td>
                       </tr>
                     )}

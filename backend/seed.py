@@ -13,7 +13,7 @@ from app.pdf_parchi import build_parchi_pdf
 
 DEFAULT_RATES: dict[str, dict[str, Any]] = {
     "pickup": {
-        "label_en": "Shehzore / Pickup",
+        "label_en": "Pickup Truck",
         "label_roman": "Shehzore / Pickup",
         "label_ur": "شہزور / پک اپ",
         "fee_pkr": 200,
@@ -25,7 +25,7 @@ DEFAULT_RATES: dict[str, dict[str, Any]] = {
         "fee_pkr": 300,
     },
     "bedford_6w": {
-        "label_en": "6-Wheeler (Bedford / Mazda)",
+        "label_en": "6-Wheeler Truck",
         "label_roman": "6-Wheeler (Bedford)",
         "label_ur": "6 ویلر (بیڈفورڈ)",
         "fee_pkr": 500,
@@ -127,7 +127,7 @@ def seed(reset: bool = False) -> None:
     # Settings for 2 yards
     knt01 = {
         "kanta_id": "KNT-01",
-        "name": "Rawat GT Road Kanta (Demo)",
+        "name": "Rawat GT Road Station (Demo)",
         "location": "GT Road Industrial Corridor, Rawalpindi",
         "night_start_hour": 22,
         "night_end_hour": 6,
@@ -188,7 +188,7 @@ def seed(reset: bool = False) -> None:
             "phone": "923000000101",
             "credit_limit_pkr": 25000,
             "balance_pkr": 4300,
-            "notes": "Synthetic demo account — night-shift saria & bajri hauler",
+            "notes": "Synthetic demo account — night-shift steel & crushed stone hauler",
             "payments": [
                 {
                     "payment_id": "PAY-DEMO01",
@@ -207,7 +207,7 @@ def seed(reset: bool = False) -> None:
             "phone": "923000000102",
             "credit_limit_pkr": 30000,
             "balance_pkr": 2400,
-            "notes": "Synthetic demo account — precast rebar pillars & saria",
+            "notes": "Synthetic demo account — precast concrete pillars & rebar",
             "payments": [],
             "created_at": utc,
         },
@@ -300,6 +300,36 @@ def seed(reset: bool = False) -> None:
             "created_at": utc,
         },
         {
+            "kanta_id": "KNT-01",
+            "plate_key": "LEF3503",
+            "display_plate": "LEF-3503",
+            "party_id": "PTY-ALMADINA",
+            "vehicle_type": "pickup",
+            "baseline_tare_kg": 1200,
+            "trusted": True,
+            "created_at": utc,
+        },
+        {
+            "kanta_id": "KNT-01",
+            "plate_key": "MN385",
+            "display_plate": "MN-385",
+            "party_id": "PTY-POTOHAR",
+            "vehicle_type": "pickup",
+            "baseline_tare_kg": 1200,
+            "trusted": True,
+            "created_at": utc,
+        },
+        {
+            "kanta_id": "KNT-01",
+            "plate_key": "BRS1500",
+            "display_plate": "BRS-1500",
+            "party_id": "PTY-MARGALLA",
+            "vehicle_type": "pickup",
+            "baseline_tare_kg": 900,
+            "trusted": True,
+            "created_at": utc,
+        },
+        {
             "kanta_id": "KNT-02",
             "plate_key": "IDL605",
             "display_plate": "IDL-605",
@@ -331,7 +361,7 @@ def seed(reset: bool = False) -> None:
             "tare_kg": 6400,
             "net_kg": 22050,
             "fee_pkr": 800,
-            "commodity": "Saria (Deformed Steel)",
+            "commodity": "Rebar / Steel",
             "notes": "Seeded completed 2nd weigh",
             "plate_key": "ICT902",
             "display_plate": "ICT-902",
@@ -369,7 +399,7 @@ def seed(reset: bool = False) -> None:
             "tare_kg": 0,
             "net_kg": 0,
             "fee_pkr": 1200,
-            "commodity": "Rebar Pillars (Precast)",
+            "commodity": "Precast Concrete Pillars",
             "notes": "Open empty 1st weigh — awaiting loaded 2nd weigh",
             "plate_key": "LES4421",
             "display_plate": "LES-4421",
@@ -407,7 +437,7 @@ def seed(reset: bool = False) -> None:
             "tare_kg": 0,
             "net_kg": 14900,
             "fee_pkr": 500,
-            "commodity": "Bajri (Crush)",
+            "commodity": "Crushed Stone",
             "notes": "Seeded completed daytime weigh",
             "plate_key": "RAW314",
             "display_plate": "RAW-314",
@@ -418,7 +448,7 @@ def seed(reset: bool = False) -> None:
             "party_id": "PTY-ALMADINA",
             "party_name": "Al-Madina Builders (Demo)",
             "vehicle_type": "bedford_6w",
-            "vehicle_type_label": "6-Wheeler (Bedford / Mazda)",
+            "vehicle_type_label": "6-Wheeler Truck",
             "flags": [],
             "status": "RECORDED_KHATA",
             "beacon": "GREEN",
@@ -445,7 +475,7 @@ def seed(reset: bool = False) -> None:
             "tare_kg": 0,
             "net_kg": 0,
             "fee_pkr": 300,
-            "commodity": "Sand (Ravi)",
+            "commodity": "Sand",
             "notes": "Seeded pending review example — untrusted tractor",
             "plate_key": "TKA518",
             "display_plate": "TKA-518",
@@ -491,7 +521,7 @@ def seed(reset: bool = False) -> None:
             "tare_kg": 4800,
             "net_kg": 13400,
             "fee_pkr": 500,
-            "commodity": "Cement (OPC Bags)",
+            "commodity": "Cement (Bags)",
             "notes": "Seeded Chakri yard event",
             "plate_key": "IDL605",
             "display_plate": "IDL-605",
@@ -502,7 +532,7 @@ def seed(reset: bool = False) -> None:
             "party_id": "PTY-SOAN",
             "party_name": "Soan Concrete Works (Demo)",
             "vehicle_type": "bedford_6w",
-            "vehicle_type_label": "6-Wheeler (Bedford / Mazda)",
+            "vehicle_type_label": "6-Wheeler Truck",
             "flags": [],
             "status": "RECORDED_KHATA",
             "beacon": "GREEN",
@@ -523,8 +553,8 @@ def seed(reset: bool = False) -> None:
             upload_bytes(ev["s3_pdf_key"], pdf_bytes, "application/pdf")
         db.put_weigh_event(ev)
 
-    db.write_audit("KNT-01", "SYSTEM_SEEDED", "Seeded synthetic demo dataset (4 parties, 5 vehicles, 4 parchis)", actor="seed")
-    db.write_audit("KNT-02", "SYSTEM_SEEDED", "Seeded synthetic demo dataset (1 party, 1 vehicle, 1 parchi)", actor="seed")
+    db.write_audit("KNT-01", "SYSTEM_SEEDED", "Seeded synthetic demo dataset (4 accounts, 8 vehicles, 4 receipts)", actor="seed")
+    db.write_audit("KNT-02", "SYSTEM_SEEDED", "Seeded synthetic demo dataset (1 account, 1 vehicle, 1 receipt)", actor="seed")
     print(f"Seed complete -> S3={S3_BUCKET}, sample plates={len(plates_jpg)}, parties={len(parties)}, events={len(seeded_events)}")
 
 

@@ -178,7 +178,7 @@ export default function ParchisPage({ events, settings, t }) {
                   confidence={selected.rekognition_confidence}
                 />
                 <div className="bg-[#090d12] border border-[#233042] rounded-xl p-3 text-xs space-y-1 text-slate-300">
-                  <div>Party: <span className="text-white font-semibold">{selected.party_name || "Unassigned"}</span></div>
+                  <div>{t.parchi.party}: <span className="text-white font-semibold">{selected.party_name || "Unassigned"}</span></div>
                   <div>Commodity: {selected.commodity}</div>
                   <div>Raw OCR: <span className="font-mono" dir="ltr">{(selected.rekognition_raw_lines || []).join(" | ") || "-"}</span></div>
                   {selected.review_note && <div>Review Note: {selected.review_note}</div>}

@@ -66,7 +66,8 @@ Open **Browser on the Left** (`https://d1qf11w0v6h9bk.cloudfront.net`) and **WSL
    ./scripts/watch-logs.sh
    ```
    *(If presenting from new conference-room Wi-Fi, update `ssh_cidrs` in `terraform/terraform.tfvars` with `"$(curl -4 -s https://checkip.amazonaws.com)/32"` and run `terraform apply -auto-approve` in `terraform/`, **or** use the local fallback `./scripts/dev.sh` → `http://localhost:8000` which still calls live AWS S3, Rekognition, DynamoDB & SNS.)*
-2. **Open `demo/plate_cards.html` on a phone (or print it)** to hold plates directly up to the laptop webcam, or use the quick sample buttons in **Live Kanta**:
+2. **Use Live Webcam (`demo/plate_cards.html`), or click the quick `Real Photos` / `Plate Cards` presets in Live Scale:**
+   - Includes **4 anonymised real-world Pakistani vehicle photos** (`LEF-3503`, `MN-385`, `BRS-1500`, `LEB-6635`, sourced from public GitHub ANPR datasets with windshields/bystander faces blurred per Rule 4) alongside 4 synthetic plate cards:
    - **`ICT-902`** (`28,450 kg`) → **GREEN** auto-pass (`OPEN_FIRST_WEIGH`), bills Khata, uploads snapshot & PDF to S3, flips `/bay-display` Green.
    - **`LES-4421`** (`26,800 kg`) → Matches seeded 1st weigh (`11,200 kg`) → computes `Net = 15,600 kg` and closes pair (`RECORDED_KHATA`).
    - **`RIK-771`** (`14,000 kg`) → **RED** `CREDIT_LIMIT_EXCEEDED` (balance `PKR 1,900` vs `2,000` limit) + **AWS SNS** alert.

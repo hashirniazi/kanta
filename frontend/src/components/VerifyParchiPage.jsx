@@ -42,7 +42,7 @@ export default function VerifyParchiPage({ ticketId }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
             <ShieldCheck className="w-4 h-4" />
-            Verified Digital Parchi (AWS S3 + DynamoDB)
+            Verified Digital Receipt (AWS S3 + DynamoDB)
           </div>
           <span className="font-mono text-xs text-amber-300 font-bold">{ev.ticket_id}</span>
         </div>
@@ -74,7 +74,7 @@ export default function VerifyParchiPage({ ticketId }) {
         </div>
 
         <div className="text-xs text-slate-300 space-y-1 font-mono">
-          <div>Party: <span className="text-white">{ev.party_name || "Unassigned"}</span></div>
+          <div>Account: <span className="text-white">{ev.party_name || "Unassigned"}</span></div>
           <div>Vehicle: <span className="text-white">{ev.vehicle_type_label}</span></div>
           <div>Commodity: <span className="text-white">{ev.commodity}</span></div>
           <div>Fee / Status: <span className="text-amber-300 font-bold">PKR {Number(ev.fee_pkr || 0).toLocaleString()} · {ev.status}</span></div>
