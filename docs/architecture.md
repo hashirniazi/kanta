@@ -73,7 +73,7 @@ The EC2 instance role (`kanta-ec2-role`) uses a single inline policy scoped stri
 ## 7. Production Yard Hardware Bridge (Beyond Browser Demo)
 
 In a physical rural weighbridge shed, the same FastAPI cloud backend integrates cleanly without replacing existing scale hardware:
-- **Digital Scale Indicator:** Read via RS-232-to-USB adapter (`pyserial`) on a low-power edge box; fires one trigger when weight stabilizes for 3 seconds.
+- **Existing Shed PC & Monitor + Digital Scale Indicator:** Runs directly on the yard's existing older shed desktop PC & monitor (or a low-power edge box), reading the 4-load-cell indicator via RS-232-to-USB (`pyserial`) and firing one trigger when weight stabilizes for 3 seconds.
 - **CCTV Camera:** Single RTSP frame grab (`ffmpeg` / OpenCV) on scale trigger — avoiding continuous 24/7 video upload costs.
 - **Physical Output:** Auto-prints the generated 80mm thermal receipt via ESC/POS (`python-escpos`) and drives the yard Red/Green beacon via an ESP32/USB relay.
 - **Rural Internet Resilience:** Local edge SQLite spool queues events with a `client_event_id` idempotency UUID and replays them automatically to `POST /api/kantas/{kanta_id}/weigh` when 4G/DSL reconnects.

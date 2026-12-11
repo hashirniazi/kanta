@@ -35,6 +35,7 @@
   - Often drivers already know their empty vehicle weight and pay for a single weigh; when a customer requests both loaded and empty weighments (2-weigh service), **both weighs are billed separately to the ordering customer's account**.
   - *(Note: Kanta's live demo seeds editable sample tiers at `PKR 200–1,200` with optional paired 2nd-weigh handling and full rate editing in the **Rate List** tab.)*
 - **Existing Yard Hardware:**
+  - **An older shed desktop PC & monitor** (currently running offline Windows XP + `LOAD.EXE`) and a **physical ticket printer** — allowing Kanta's lightweight web console and edge bridge to run on existing shed hardware without buying a new computer.
   - **2 always-on CCTV cameras** already aimed continuously at the weighbridge deck.
   - **4 corner load cells** (one per deck edge) wired into a junction / microcontroller indicator box connected to the shed PC (`F5-Read From Scale`).
 
