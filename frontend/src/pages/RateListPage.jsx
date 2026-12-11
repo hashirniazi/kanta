@@ -46,7 +46,7 @@ export default function RateListPage({ kantaId, settings, t, onSaved }) {
           label_en: r.label_en,
           label_roman: r.label_roman || r.label_en,
           label_ur: r.label_ur || r.label_en,
-          fee_pkr: Number(r.fee_pkr ?? r.first_weigh_pkr ?? 0),
+          fee_pkr: Number(r.fee_pkr ?? 0),
         };
       });
       await api.replaceRates(kantaId, normalized);
@@ -167,7 +167,7 @@ export default function RateListPage({ kantaId, settings, t, onSaved }) {
                   <input
                     type="number"
                     min={0}
-                    value={r.fee_pkr ?? r.first_weigh_pkr ?? 0}
+                    value={r.fee_pkr ?? 0}
                     onChange={(e) => updateFee(key, e.target.value)}
                     dir="ltr"
                     className="w-32 bg-[#090d12] border border-[#233042] rounded-lg px-3 py-1.5 font-mono text-sm text-amber-300 text-right focus:outline-none focus:border-amber-500"

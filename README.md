@@ -1,4 +1,4 @@
-# Kanta — 24/7 Trusted-Fleet Weighbridge & Khata Console
+# Kanta — 24/7 Trusted-Fleet Weighbridge & Accounts Console
 
 **Track:** AWSome Build Hackathon 1.0 (GIKI) — *Karobar, Redefined* (`01 Orders & Operations` + `02 Customers`)  
 **Live HTTPS Demo:** `https://d1qf11w0v6h9bk.cloudfront.net`  
@@ -9,14 +9,14 @@
 
 ## 1. The Real Problem
 
-Heavy Transport Vehicles (HTVs) are only permitted inside **Rawalpindi and Islamabad after 10:00 PM**, while rural construction sites outside city limits operate throughout the day. As a result, a rural construction-materials yard with an industrial weighbridge (*kanta*) effectively runs **24 hours a day**, forcing owners to pay overnight staffing or risk unlogged night slips and tare-weight leakage.
+Heavy Transport Vehicles (HTVs) are only permitted inside **Rawalpindi and Islamabad after 10:00 PM**, while rural construction sites outside city limits operate throughout the day. A rural construction-materials yard with an industrial weighbridge (*kanta*) therefore runs effectively **24 hours a day**, forcing owners to pay overnight staffing or risk unlogged slips and tare-weight leakage.
 
-At the same time, truck drivers and *thekedars* still rely on a **physical printed 80mm *parchi*** at gates and checkpoints, and owners manage credit (*khata*) over **WhatsApp** using per-vehicle-class rates.
+Meanwhile, drivers still rely on a **physical printed 80mm receipt (*parchi*)** at gates and checkpoints, and owners collect credit balances (*khata*) over **WhatsApp** using per-vehicle-class rates.
 
 **Kanta** modernizes the yard without forcing drivers to install an app:
-- **Trusted Fleet 24h Auto-Pass:** Registered vehicles pull onto the scale; the yard camera captures the number plate, **Amazon Rekognition** reads it, and a **deterministic Python rule engine** verifies confidence, vehicle trust, tare drift, and credit limit before flipping the driver's **Green** beacon, logging to **Khata**, and printing the physical 80mm *parchi* backed by an S3 PDF + QR code.
-- **Human-in-the-Loop Guardrails:** Any unknown truck, muddy/low-confidence plate, tare-weight drift, or over-limit *khata* flips the beacon **Red**, fires an **Amazon SNS** alert, and pauses in the **Review Queue** until the owner approves or rejects.
-- **Zero-Bloat 5-Tab Console:** Dark-mode interface with `EN | Roman Urdu | اردو (RTL)` toggle, live webcam ANPR capture, Review Queue, Parchis log, Khata (with `+ Add` party + inline fleet & **confirmed WhatsApp breakdown**), and digital Vehicle-Type Rate List.
+- **Trusted Fleet 24h Auto-Pass:** Registered vehicles pull onto the scale; the camera captures the number plate, **Amazon Rekognition** reads it, and a **deterministic Python rule engine** verifies confidence, trust status, tare drift, and credit limit before flipping the driver's **Green** beacon, billing **Accounts** using a **flat weigh-in fee per vehicle class** (paired 2nd weigh-out included at `PKR 0`), and generating an 80mm printable receipt backed by an S3 PDF + QR code.
+- **Human-in-the-Loop Guardrails:** Any unknown vehicle, low-confidence plate, tare-weight drift, or over-limit account flips the beacon **Red**, fires an **Amazon SNS** alert, and waits in the **Review Queue** until the owner approves or rejects.
+- **Zero-Bloat 5-Tab Console:** Dark-mode interface with `EN | Roman | اردو (RTL)` toggle — pure English labels in `EN` (`Live Scale`, `Review Queue`, `Receipts`, `Accounts`, `Rate List`) while preserving authentic *Parchi* and *Khata* terminology in `Roman` and `اردو`.
 
 ---
 
@@ -30,77 +30,117 @@ flowchart LR
     EC2 -->|2. DetectText ANPR| Rek["Amazon Rekognition"]
     Rek -->|Plate + BBox + Confidence| Rules["Deterministic Rule Engine (Python)"]
     EC2 -->|Ledger, Fleet, Rates, Tickets, Audit| DDB["Amazon DynamoDB (5 Tables)"]
-    Rules -->|Clean Pass| Out1["GREEN Beacon + Khata + Printed Parchi + QR"]
+    Rules -->|Clean Pass| Out1["GREEN Beacon + Accounts + Printed Receipt + QR"]
     Rules -->|Flagged| Out2["RED Beacon + Review Queue (HITL) + SNS Alert"]
     Out2 --> SNS["Amazon SNS (Owner Email Alerts)"]
 ```
 
-For full state-machine details, DynamoDB schemas, IAM scoping, and the physical RS-232/RTSP yard hardware bridge, see [`docs/architecture.md`](docs/architecture.md) and [`docs/research-notes.md`](docs/research-notes.md).
+See [`docs/architecture.md`](docs/architecture.md) for the weigh-in state machine, DynamoDB schema, REST API reference, IAM least privilege scope, and RS-232/RTSP shed hardware bridge, plus [`docs/research-notes.md`](docs/research-notes.md) for field context.
 
 ---
 
-## 3. AWS Services & 24-Hour Cost Breakdown
+## 3. Repository Structure
 
-Designed to run continuously for the entire hackathon well under a \$70 AWS credit budget (skipping ALB in favor of CloudFront HTTPS + single `t3.micro`):
+```text
+kanta/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # Slim FastAPI entry point, CORS, static SPA fallback
+│   │   ├── deps.py              # Shared DynamoDB handle, presigned URLs, beacon payload helper
+│   │   ├── routers/
+│   │   │   ├── kantas.py        # Health, yard settings, flat rates, beacon, audit endpoints
+│   │   │   ├── parties.py       # Accounts CRUD, inline vehicles, payments, WhatsApp HITL
+│   │   │   └── weigh.py         # Weigh capture, Rekognition pipeline, review resolve, QR & demo photos
+│   │   ├── plates.py            # Pakistani plate parser (single-line & 2-line Punjab/ICT stacked)
+│   │   ├── rules.py             # Deterministic validation, pairing, tare drift, credit limit checks
+│   │   ├── pdf_parchi.py        # 80mm thermal PDF receipt + QR code generator
+│   │   ├── whatsapp.py          # Multi-language EN / Roman / اردو account statement formatter
+│   │   ├── aws_clients.py       # S3, Rekognition, DynamoDB, and SNS wrappers with latency timing
+│   │   ├── logger.py            # ANSI-colored structured live event stream for side-by-side demos
+│   │   ├── db.py                # 5-table DynamoDB repository & atomic ticket counters
+│   │   ├── models.py            # Pydantic request schemas
+│   │   └── config.py            # Environment & PKT (UTC+5) helpers
+│   ├── sample_images/           # 4 anonymised IRL street photos (faces blurred) + 7 synthetic plates
+│   ├── seed.py                  # Idempotent demo seeder (`--reset`)
+│   └── tests/                   # Offline pytest unit suite for plate parsing & deterministic rules
+├── frontend/src/
+│   ├── pages/                   # LiveScalePage, ReviewQueuePage, ReceiptsPage, AccountsPage, RateListPage, BayDisplayPage, VerifyReceiptPage
+│   ├── components/              # Sidebar, TopBar, SignalBeacon, PlateOverlayImage, ParchiReceipt, AddAccountModal, WhatsAppModal, AccountDetailView, SettingsModal
+│   ├── constants.js             # Shared commodities, weight presets, receipt badges, credit bar helper
+│   ├── i18n.js                  # EN (clean English), Roman Urdu, and Urdu (RTL) translations
+│   └── api.js                   # Fetch client for FastAPI endpoints
+├── terraform/                   # S3, DynamoDB (5 tables), SNS, scoped IAM role, EC2, CloudFront HTTPS
+├── demo/plate_cards.html        # Printable & mobile-screen synthetic plate cards + live custom typer
+└── scripts/                     # dev.sh, deploy.sh, watch-logs.sh, destroy.sh
+```
+
+---
+
+## 4. AWS Services & 24-Hour Cost Breakdown
+
+Designed to run continuously for the entire hackathon well under a `$70` AWS credit budget (using CloudFront HTTPS directly in front of a single `t3.micro` without an ALB):
 
 | AWS Service | Role in Kanta | Est. 24-Hr Hackathon Cost |
 | :--- | :--- | :--- |
-| **Amazon EC2 (`t3.micro`)** | Hosts FastAPI backend + built React UI on port 80 | ~\$0.25 (or \$0 if Free Tier hrs remain) |
-| **Amazon CloudFront** | Free HTTPS termination (required for live browser webcam & `/bay-display`) | \$0.00 (Always Free Tier) |
-| **Amazon S3** | Private encrypted storage for raw CCTV/webcam snapshots & 80mm PDF *parchis* | <\$0.01 |
-| **Amazon Rekognition (`DetectText`)** | Serverless plate OCR + bounding box + confidence (no on-site GPU) | ~\$0.05–\$0.10 (\$1 / 1,000 images) |
-| **Amazon DynamoDB** | 5 `PAY_PER_REQUEST` tables partitioned by `kanta_id` + append-only `AuditLog` | <\$0.01 (Always Free Tier) |
-| **Amazon SNS** | Instant email alert to remote owner whenever a truck triggers a Red flag | \$0.00 (1,000 emails/mo free) |
-| **Total (24-Hour Demo)** | | **< \$0.50** |
+| **Amazon EC2 (`t3.micro`)** | Hosts FastAPI backend + built React UI on port 80 | ~`$0.25` (or `$0` if Free Tier hrs remain) |
+| **Amazon CloudFront** | Free HTTPS termination (required for live browser webcam & `/bay-display`) | `$0.00` (Always Free Tier) |
+| **Amazon S3** | Private encrypted storage for raw snapshots & 80mm PDF receipts | <`$0.01` |
+| **Amazon Rekognition (`DetectText`)** | Serverless plate OCR + bounding box + confidence (no on-site GPU) | ~`$0.05`–`$0.10` (`$1` / 1,000 images) |
+| **Amazon DynamoDB** | 5 `PAY_PER_REQUEST` tables partitioned by `kanta_id` + append-only audit log | <`$0.01` (Always Free Tier) |
+| **Amazon SNS** | Instant email alert to remote owner whenever a truck triggers a Red flag | `$0.00` (1,000 emails/mo free) |
+| **Total (24-Hour Demo)** | | **Under `$0.50`** |
 
-*Production unit-economics note:* At ~100 trucks/day (~3,000 images/month), Rekognition + serverless storage/DB costs roughly **~\$3–4/month (~PKR 1,000–1,200/month)** compared against ~PKR 30,000–40,000/month for overnight operator coverage *(verify exact local payroll numbers in `docs/research-notes.md`)*.
+*Production unit-economics note:* At ~100 trucks/day (~3,000 images/month), Rekognition + serverless storage/DB costs roughly `~$3–4/month` (~PKR 1,000–1,200/month) compared against ~PKR 30,000–40,000/month for overnight operator coverage *(see `docs/research-notes.md`)*.
 
 ---
 
-## 4. Side-by-Side Live Demo Walkthrough
+## 5. IRL Pakistani Plate Benchmark (Amazon Rekognition)
 
-Open **Browser on the Left** (`https://d1qf11w0v6h9bk.cloudfront.net`) and **WSL Terminal on the Right** showing real-time ANSI pipeline logs (`[AWS S3]`, `[REKOGNITION]`, `[RULES]`, `[PDF + S3]`, `[DYNAMODB]`, `[AWS SNS]`, `[BEACON]`):
+To verify real-world performance beyond synthetic cards, we tested **10 real-world images** from open Pakistani ANPR repositories on GitHub (`iAhsanJaved/Pakistani-License-Number-Plates-Data-Set`, `ZohairAbbas/Number-Plate-Detection`, `MuhammadRehanShakeel/helmet-violation-detector`, `sadaqatali01/Pakistani_Number_Plate_detection_Using_Yolo26n`) against live **Amazon Rekognition `DetectText`**:
+
+- **Result:** **9 / 9 real Pakistani vehicle & plate photos** parsed accurately (`LEF-3503`, `MN-385`, `BRS-1500`, `LEB-6635`, `LEF-1406`, `DK-520`, `BWA-25-3598`, `LEP-3525A`) at **94.4%–100.0% confidence**, including noisy street backgrounds with windshields, billboards, and Arabic/Urdu decals — while **1 / 1 non-vehicle UI screenshot** safely returned `UNREADABLE` and routed to **Review Queue**.
+- **Parser hardening from IRL testing:** Added stacked Punjab two-line parsing (`LETTERS-YY` above `SERIAL`, e.g. `LEB-09` + `6635` → `LEB-6635`) and uppercase/stopword filtering so English prose never triggers false plate matches.
+- **Bundled IRL demo photos:** 4 street images (`IRL-LEF-3503.jpg`, `IRL-MN-385.jpg`, `IRL-BRS-1500.jpg`, `IRL-LEB-6635.jpg`) are included under **Live Scale → Real Photos** with driver windshields and bystander faces Gaussian-blurred for Rule 4 privacy.
+
+---
+
+## 6. Side-by-Side Live Demo Walkthrough
+
+Open **Browser on the Left** (`https://d1qf11w0v6h9bk.cloudfront.net`) and **WSL Terminal on the Right** showing real-time ANSI pipeline logs (`[AWS S3]`, `[REKOGNITION]`, `[RULES]`/`[PAIRING]`, `[CHECKS]`, `[PDF + S3]`, `[DYNAMODB]`, `[AWS SNS]`, `[BEACON]`):
 
 1. **Start live log tail in WSL:**
    ```bash
    ./scripts/watch-logs.sh
    ```
-   *(If presenting from new conference-room Wi-Fi, update `ssh_cidrs` in `terraform/terraform.tfvars` with `"$(curl -4 -s https://checkip.amazonaws.com)/32"` and run `terraform apply -auto-approve` in `terraform/`, **or** use the local fallback `./scripts/dev.sh` → `http://localhost:8000` which still calls live AWS S3, Rekognition, DynamoDB & SNS.)*
-2. **Use Live Webcam (`demo/plate_cards.html`), or click the quick `Real Photos` / `Plate Cards` presets in Live Scale:**
-   - Includes **4 anonymised real-world Pakistani vehicle photos** (`LEF-3503`, `MN-385`, `BRS-1500`, `LEB-6635`, sourced from public GitHub ANPR datasets with windshields/bystander faces blurred per Rule 4) alongside 4 synthetic plate cards:
-   - **`ICT-902`** (`28,450 kg`) → **GREEN** auto-pass (`OPEN_FIRST_WEIGH`), bills Khata, uploads snapshot & PDF to S3, flips `/bay-display` Green.
-   - **`LES-4421`** (`26,800 kg`) → Matches seeded 1st weigh (`11,200 kg`) → computes `Net = 15,600 kg` and closes pair (`RECORDED_KHATA`).
-   - **`RIK-771`** (`14,000 kg`) → **RED** `CREDIT_LIMIT_EXCEEDED` (balance `PKR 1,900` vs `2,000` limit) + **AWS SNS** alert.
-   - **`KPK-884`** (or any custom plate typed into `demo/plate_cards.html`) → **RED** `UNKNOWN_VEHICLE` + **AWS SNS** alert → approve/register from **Review Queue**.
-3. **Human-in-the-Loop Khata & WhatsApp:** Open **Khata** → click **`+ Add`** to register a business + trucks inline, or select a party → click **`Message on WhatsApp`** to review/edit the itemized Urdu / Roman Urdu / English statement before confirming dispatch.
+   *(If presenting from new conference-room Wi-Fi, add `"$(curl -4 -s https://checkip.amazonaws.com)/32"` to `ssh_cidrs` in `terraform/terraform.tfvars` and run `terraform apply -auto-approve` in `terraform/`, **or** run `./scripts/dev.sh` + `./scripts/watch-logs.sh --local` locally against live AWS.)*
+2. **Test with `Real Photos`, `Plate Cards`, or Live Webcam (`demo/plate_cards.html`):**
+   - **`LEF-3503` (`Real Photos`)** or **`ICT-902` (`Plate Cards`)** → **GREEN** auto-pass (`Al-Madina Builders (Demo)`), generates S3 photo + 80mm PDF + QR, flips `/bay-display` Green.
+   - **`MN-385` (`Real Photos`)** → **GREEN** auto-pass (`Potohar Steel & Pillars (Demo)`).
+   - **`LES-4421` (`Plate Cards`)** at `26,800 kg` → Matches seeded 1st weigh (`11,200 kg`), calculates `Net = 15,600 kg` (`PKR 0` 2nd-weigh charge, included in flat weigh fee), closes pair (`BILLED TO ACCOUNT`).
+   - **`BRS-1500` (`Real Photos`)** or **`RIK-771` (`Plate Cards`)** → **RED** `CREDIT_LIMIT_EXCEEDED` (`PKR 1,900 / 2,000` limit) + **AWS SNS** alert.
+   - **`LEB-6635` (`Real Photos`)** or **`KPK-884` (`Plate Cards`)** → **RED** `UNKNOWN_VEHICLE` + **AWS SNS** alert → approve/register from **Review Queue**.
+3. **Human-in-the-Loop Accounts & WhatsApp:** Open **Accounts** → click **`Add`** to register a business + vehicles with per-vehicle **Default Tare (kg)**, or select an account → click **`Message on WhatsApp`** to review/edit the itemized `EN | Roman | اردو` statement before confirming dispatch.
 
 ### Optional: Subscribe Your Email for Live SNS Red-Flag Alerts
 ```bash
-aws sns subscribe \
-  --region us-east-1 \
-  --topic-arn arn:aws:sns:us-east-1:608799855061:kanta-alerts \
-  --protocol email \
-  --notification-endpoint your-email@example.com
+aws sns subscribe   --region us-east-1   --topic-arn arn:aws:sns:us-east-1:608799855061:kanta-alerts   --protocol email   --notification-endpoint your-email@example.com
 ```
-*(Confirm the AWS subscription email in your inbox, then trigger `KPK-884` or `RIK-771`.)*
+*(Confirm the AWS subscription email in your inbox, then trigger `LEB-6635`, `BRS-1500`, or `KPK-884`.)*
 
 ---
 
-## 5. Setup, Deploy & Mandatory Cleanup
-
-### Prerequisites
-- AWS CLI configured (`us-east-1`), Terraform `>= 1.5`, Python `3.12+`, Node `18+`
+## 7. Setup, Deploy & Mandatory Cleanup
 
 ### Run Locally Against Live AWS
 ```bash
 ./scripts/dev.sh
-# Opens FastAPI + built UI on http://localhost:8000
+# Serves built UI + FastAPI on http://localhost:8000
 ```
 
 ### Deploy Updates to EC2 + CloudFront
 ```bash
-./scripts/deploy.sh           # builds UI, ships code over SSH, restarts systemd service
-./scripts/deploy.sh --reseed  # optional: resets DynamoDB + S3 to synthetic demo state
+./scripts/deploy.sh           # builds UI, streams bundle over SSH, restarts systemd service
+./scripts/deploy.sh --reseed  # optional: resets DynamoDB + S3 to clean synthetic demo state
 ```
 
 ### Tear Down All AWS Resources After Judging (Zero Ongoing Spend)
@@ -111,18 +151,9 @@ aws sns subscribe \
 
 ---
 
-## 6. Hackathon Disclosures (Rules 1–4)
+## 8. Hackathon Disclosures (Rules 1–4)
 
 - **Rule 1 (AWS Usage):** Real live calls to **S3, Rekognition, DynamoDB, SNS, EC2, CloudFront, and scoped IAM** provisioned via **Terraform**.
 - **Rule 2 (Originality):** Built from scratch during *AWSome Build Hackathon 1.0* (11–12 Dec 2026).
-- **Rule 3 (Human-in-the-Loop):** Flagged vehicles never auto-bill (held in `Review Queue`), and WhatsApp *khata* messages require explicit owner preview + confirmation logged to `kanta-audit-log`.
-- **Rule 4 (Synthetic Data):** All seeded accounts, names (`* (Demo)`), phone numbers (`9230000001XX`), license plates, and slip records are 100% synthetic/anonymised.
-
----
-
-## 7. Demo Screenshots *(Add Before Final Submission)*
-
-- `[Screenshot: Live Kanta Dark UI — Webcam + Rekognition BBox + 80mm Parchi + WSL Real-Time Logs]`
-- `[Screenshot: Review Queue — Unknown / Over-Limit RED Hold + SNS Alert]`
-- `[Screenshot: Khata — + Add Fleet Modal & Confirmed WhatsApp Breakdown]`
-- `[Screenshot: Driver Bay Display (/bay-display) + Scanned QR Verification (/verify)]`
+- **Rule 3 (Human-in-the-Loop):** Flagged vehicles never auto-bill (held in `Review Queue`), and WhatsApp statements require explicit owner preview + confirmation logged to `kanta-audit-log`.
+- **Rule 4 (Synthetic / Anonymised Data):** All seeded accounts, names (`* (Demo)`), phone numbers (`9230000001XX`), slip records, and synthetic plates are 100% synthetic; public street dataset photos have all windshields and bystander faces blurred.

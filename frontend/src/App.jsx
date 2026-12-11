@@ -3,14 +3,14 @@ import { api } from "./api";
 import { TRANSLATIONS } from "./i18n";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
-import LiveKantaPage from "./components/LiveKantaPage";
-import ReviewQueuePage from "./components/ReviewQueuePage";
-import ParchisPage from "./components/ParchisPage";
-import KhataPage from "./components/KhataPage";
-import RateListPage from "./components/RateListPage";
-import BayDisplayPage from "./components/BayDisplayPage";
-import VerifyParchiPage from "./components/VerifyParchiPage";
 import SettingsModal from "./components/SettingsModal";
+import LiveScalePage from "./pages/LiveScalePage";
+import ReviewQueuePage from "./pages/ReviewQueuePage";
+import ReceiptsPage from "./pages/ReceiptsPage";
+import AccountsPage from "./pages/AccountsPage";
+import RateListPage from "./pages/RateListPage";
+import BayDisplayPage from "./pages/BayDisplayPage";
+import VerifyReceiptPage from "./pages/VerifyReceiptPage";
 
 export default function App() {
   const path = window.location.pathname;
@@ -19,7 +19,7 @@ export default function App() {
   }
   if (path.startsWith("/verify/")) {
     const ticketId = decodeURIComponent(path.replace("/verify/", "").replace(/\/$/, ""));
-    return <VerifyParchiPage ticketId={ticketId} />;
+    return <VerifyReceiptPage ticketId={ticketId} />;
   }
 
   return <MainConsole />;
@@ -142,7 +142,7 @@ function MainConsole() {
 
         <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">
           {activeTab === "live" && (
-            <LiveKantaPage
+            <LiveScalePage
               kantaId={selectedKantaId}
               settings={settings}
               lang={lang}
@@ -169,11 +169,11 @@ function MainConsole() {
           )}
 
           {activeTab === "parchis" && (
-            <ParchisPage events={events} settings={settings} t={t} />
+            <ReceiptsPage events={events} settings={settings} t={t} />
           )}
 
           {activeTab === "khata" && (
-            <KhataPage
+            <AccountsPage
               kantaId={selectedKantaId}
               partiesData={partiesData}
               events={events}

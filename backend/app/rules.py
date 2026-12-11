@@ -20,7 +20,7 @@ def determine_shift(settings: dict[str, Any], current_dt: datetime | None = None
 def get_rate_fee(rate: dict[str, Any] | None) -> int:
     if not rate:
         return 500
-    return int(rate.get("fee_pkr", rate.get("first_weigh_pkr", 500)))
+    return int(rate.get("fee_pkr", 500))
 
 
 def _make_flag(

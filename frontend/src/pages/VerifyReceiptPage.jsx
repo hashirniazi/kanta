@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, Download, ArrowLeft } from "lucide-react";
 import { api } from "../api";
-import PlateOverlayImage from "./PlateOverlayImage";
+import PlateOverlayImage from "../components/PlateOverlayImage";
 
-export default function VerifyParchiPage({ ticketId }) {
+export default function VerifyReceiptPage({ ticketId }) {
   const [ev, setEv] = useState(null);
   const [err, setErr] = useState("");
 

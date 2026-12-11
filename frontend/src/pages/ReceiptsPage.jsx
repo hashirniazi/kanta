@@ -1,18 +1,10 @@
 import React, { useState } from "react";
 import { Search, X } from "lucide-react";
-import PlateOverlayImage from "./PlateOverlayImage";
-import ParchiReceipt from "./ParchiReceipt";
+import { RECEIPT_STATUS_BADGE } from "../constants";
+import PlateOverlayImage from "../components/PlateOverlayImage";
+import ParchiReceipt from "../components/ParchiReceipt";
 
-const STATUS_BADGE = {
-  RECORDED_KHATA: "bg-emerald-500/15 text-emerald-300 border-emerald-500/35",
-  OPEN_FIRST_WEIGH: "bg-sky-500/15 text-sky-300 border-sky-500/35",
-  CASH_PAID: "bg-amber-500/15 text-amber-300 border-amber-500/35",
-  PENDING_REVIEW: "bg-red-500/15 text-red-300 border-red-500/35",
-  REJECTED: "bg-slate-700/40 text-slate-400 border-slate-600/40",
-  PAIRED_CLOSED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25",
-};
-
-export default function ParchisPage({ events, settings, t }) {
+export default function ReceiptsPage({ events, settings, t }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [shiftFilter, setShiftFilter] = useState("ALL");
@@ -65,7 +57,7 @@ export default function ParchisPage({ events, settings, t }) {
           className="bg-[#090d12] border border-[#233042] rounded-xl px-3 py-2 text-xs text-slate-100"
         >
           <option value="ALL">{t.parchis.allStatuses}</option>
-          {Object.keys(STATUS_BADGE).map((st) => (
+          {Object.keys(RECEIPT_STATUS_BADGE).map((st) => (
             <option key={st} value={st}>
               {t.parchi.statuses[st] || st}
             </option>
@@ -141,7 +133,7 @@ export default function ParchisPage({ events, settings, t }) {
                   <td className="py-3 px-4">
                     <span
                       className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
-                        STATUS_BADGE[ev.status] || "bg-slate-800 text-slate-300 border-slate-700"
+                        RECEIPT_STATUS_BADGE[ev.status] || "bg-slate-800 text-slate-300 border-slate-700"
                       }`}
                     >
                       {t.parchi.statuses[ev.status] || ev.status}

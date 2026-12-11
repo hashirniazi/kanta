@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, AlertTriangle, Check, Banknote, X } from "lucide-react";
 import { api } from "../api";
-import PlateOverlayImage from "./PlateOverlayImage";
+import PlateOverlayImage from "../components/PlateOverlayImage";
 
 function ReviewCard({ ev, parties, rates, kantaId, lang, t, onResolved }) {
   const [plate, setPlate] = useState(ev.display_plate === "UNREADABLE" ? "" : ev.display_plate);
@@ -118,7 +118,7 @@ function ReviewCard({ ev, parties, rates, kantaId, lang, t, onResolved }) {
               >
                 {Object.entries(rates || {}).map(([k, r]) => (
                   <option key={k} value={k}>
-                    {r.label_en} (PKR {r.fee_pkr ?? r.first_weigh_pkr ?? 0})
+                    {r.label_en} (PKR {r.fee_pkr ?? 0})
                   </option>
                 ))}
               </select>
