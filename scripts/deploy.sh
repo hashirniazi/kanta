@@ -3,6 +3,10 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TF_DIR="$ROOT/terraform"
+RESEED=false
+if [ "${1:-}" = "--reseed" ]; then
+  RESEED=true
+fi
 
 cd "$ROOT/frontend"
 npm run build
@@ -21,43 +25,18 @@ if [ -z "$EC2_IP" ] || [ "$EC2_IP" = "null" ]; then
   exit 1
 fi
 
-TMP_ENV=$(mktemp)
-cat > "$TMP_ENV" << EOF
-AWS_REGION=${REGION}
-S3_BUCKET=${BUCKET}
-DDB_PREFIX=${PREFIX}
-SNS_TOPIC_ARN=${SNS_ARN}
-PUBLIC_BASE_URL=${CF_URL}
-EOF
-
-TMP_TAR=$(mktemp /tmp/kanta_bundle_XXXX.tar.gz)
-tar -czf "$TMP_TAR" -C "$ROOT"   backend/app   backend/requirements.txt   backend/seed.py   backend/sample_images   frontend/dist
-
-echo "Uploading bundle to EC2 ($EC2_IP)..."
-scp -o StrictHostKeyChecking=no -i "$KEY_PEM" "$TMP_TAR" "ubuntu@${EC2_IP}:/tmp/kanta_bundle.tar.gz"
-scp -o StrictHostKeyChecking=no -i "$KEY_PEM" "$TMP_ENV" "ubuntu@${EC2_IP}:/tmp/kanta_remote.env"
-rm -f "$TMP_TAR" "$TMP_ENV"
-
-ssh -o StrictHostKeyChecking=no -i "$KEY_PEM" "ubuntu@${EC2_IP}" bash -s << 'REMOTE'
-set -euo pipefail
-sudo mkdir -p /opt/kanta
-sudo chown -R ubuntu:ubuntu /opt/kanta
-tar -xzf /tmp/kanta_bundle.tar.gz -C /opt/kanta
-mv /tmp/kanta_remote.env /opt/kanta/backend/.env
-rm -f /tmp/kanta_bundle.tar.gz
-
-cd /opt/kanta/backend
-if [ ! -d .venv ]; then
-  python3 -m venv .venv
+RESEED_CMD=""
+if [ "$RESEED" = true ]; then
+  RESEED_CMD=".venv/bin/python /opt/kanta/backend/seed.py --reset &&"
 fi
-.venv/bin/pip install --upgrade pip -q
-.venv/bin/pip install -r requirements.txt -q
 
-sudo systemctl restart kanta
-sleep 3
-sudo systemctl is-active --quiet kanta
-echo "EC2 kanta.service restarted cleanly."
-REMOTE
+echo "Streaming built bundle + backend over single SSH stream to EC2 ($EC2_IP)..."
+tar -czf - -C "$ROOT"   backend/app   backend/requirements.txt   backend/seed.py   backend/sample_images   frontend/dist | ssh -o StrictHostKeyChecking=no -o ConnectTimeout=15 -o ServerAliveInterval=15 -i "$KEY_PEM" "ubuntu@${EC2_IP}"   "sudo mkdir -p /opt/kanta && sudo chown -R ubuntu:ubuntu /opt/kanta && tar -xzf - -C /opt/kanta &&    printf 'AWS_REGION=%s
+S3_BUCKET=%s
+DDB_PREFIX=%s
+SNS_TOPIC_ARN=%s
+PUBLIC_BASE_URL=%s
+' '${REGION}' '${BUCKET}' '${PREFIX}' '${SNS_ARN}' '${CF_URL}' > /opt/kanta/backend/.env &&    cd /opt/kanta/backend && (test -d .venv || python3 -m venv .venv) &&    .venv/bin/pip install --upgrade pip -q && .venv/bin/pip install -r requirements.txt -q &&    ${RESEED_CMD}    sudo systemctl restart kanta && sleep 3 && sudo systemctl is-active --quiet kanta && echo 'EC2 kanta.service restarted cleanly.'"
 
 echo "Verifying live CloudFront HTTPS health: ${CF_URL}/api/health"
 curl -sS -f "${CF_URL}/api/health"

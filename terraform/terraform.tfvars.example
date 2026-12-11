@@ -4,4 +4,5 @@ environment        = "prod"
 alert_email        = ""
 enable_ec2_hosting = false
 my_ip_cidr         = ""
+ssh_cidrs          = []
 instance_type      = "t3.micro"

@@ -17,4 +17,10 @@ if [ -z "$EC2_IP" ] || [ "$EC2_IP" = "null" ]; then
 fi
 
 echo "Connecting to live EC2 Kanta console stream ($EC2_IP)..."
-exec ssh -t -o StrictHostKeyChecking=no -i "$ROOT/terraform/kanta-key.pem" "ubuntu@${EC2_IP}" "sudo journalctl -u kanta -f -n 40 -o cat"
+if ! ssh -t -o StrictHostKeyChecking=no -o ConnectTimeout=15 -o ServerAliveInterval=15 -i "$ROOT/terraform/kanta-key.pem" "ubuntu@${EC2_IP}" "sudo journalctl -u kanta -f -n 40 -o cat"; then
+  echo ""
+  echo "SSH connection failed (your Wi-Fi/ISP public IP may have changed)."
+  echo "Quick fix: append "\$(curl -4 -s https://checkip.amazonaws.com)/32" to ssh_cidrs in terraform/terraform.tfvars and run 'terraform apply -auto-approve' inside terraform/,"
+  echo "OR run './scripts/dev.sh' + './scripts/watch-logs.sh --local' locally against live AWS."
+  exit 1
+fi

@@ -39,3 +39,9 @@ variable "instance_type" {
   type        = string
   default     = "t3.micro"
 }
+
+variable "ssh_cidrs" {
+  description = "List of operator public IPv4 CIDRs allowed for SSH."
+  type        = list(string)
+  default     = []
+}

@@ -91,15 +91,19 @@ resource "aws_security_group_rule" "cloudfront_http_in" {
   description       = "Allow HTTP strictly from CloudFront origin-facing IPs"
 }
 
+locals {
+  effective_ssh_cidrs = distinct(compact(concat(var.ssh_cidrs, var.my_ip_cidr != "" ? [var.my_ip_cidr] : [])))
+}
+
 resource "aws_security_group_rule" "ssh_in" {
-  count             = var.enable_ec2_hosting && var.my_ip_cidr != "" ? 1 : 0
+  count             = var.enable_ec2_hosting && length(local.effective_ssh_cidrs) > 0 ? 1 : 0
   type              = "ingress"
   from_port         = 22
   to_port           = 22
   protocol          = "tcp"
-  cidr_blocks       = [var.my_ip_cidr]
+  cidr_blocks       = local.effective_ssh_cidrs
   security_group_id = aws_security_group.kanta_app[0].id
-  description       = "SSH from operator IP"
+  description       = "SSH from operator IP(s)"
 }
 
 resource "aws_security_group_rule" "all_out" {

@@ -17,26 +17,28 @@ export default function PlateOverlayImage({
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-xl border border-[#233042] bg-[#090d12] ${className}`}>
-      <img src={src} alt={alt} className="w-full h-48 object-contain bg-[#090d12]" />
-      {bbox && bbox.width > 0 && bbox.height > 0 && (
-        <svg
-          className="absolute inset-0 w-full h-full pointer-events-none"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-        >
-          <rect
-            x={bbox.left * 100}
-            y={bbox.top * 100}
-            width={bbox.width * 100}
-            height={bbox.height * 100}
-            fill="rgba(16, 185, 129, 0.10)"
-            stroke="#10b981"
-            strokeWidth="0.9"
-            rx="1.2"
-          />
-        </svg>
-      )}
+    <div className={`relative rounded-xl border border-[#233042] bg-[#090d12] p-1 flex items-center justify-center ${className}`}>
+      <div className="relative inline-block max-w-full">
+        <img src={src} alt={alt} className="block max-h-56 w-auto max-w-full rounded-lg" />
+        {bbox && bbox.width > 0 && bbox.height > 0 && (
+          <svg
+            className="absolute inset-0 w-full h-full pointer-events-none"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+          >
+            <rect
+              x={bbox.left * 100}
+              y={bbox.top * 100}
+              width={bbox.width * 100}
+              height={bbox.height * 100}
+              fill="rgba(16, 185, 129, 0.12)"
+              stroke="#10b981"
+              strokeWidth="1"
+              rx="1.2"
+            />
+          </svg>
+        )}
+      </div>
       {plate && (
         <div
           dir="ltr"
