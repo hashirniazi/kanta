@@ -5,18 +5,22 @@ import PlateOverlayImage from "../components/PlateOverlayImage";
 
 function ReviewCard({ ev, parties, rates, kantaId, lang, t, onResolved }) {
   const [plate, setPlate] = useState(ev.display_plate === "UNREADABLE" ? "" : ev.display_plate);
-  const [partyId, setPartyId] = useState(ev.party_id || (parties[0]?.party_id || ""));
-  const [vtype, setVtype] = useState(ev.vehicle_type || Object.keys(rates || {})[0] || "bedford_6w");
-  const [saveTrusted, setSaveTrusted] = useState(true);
+  const [partyId, setPartyId] = useState(ev.party_id || "");
+  const [vtype, setVtype] = useState(ev.vehicle_type || "");
+  const [saveTrusted, setSaveTrusted] = useState(Boolean(ev.party_id));
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
   useEffect(() => {
     setPlate(ev.display_plate === "UNREADABLE" ? "" : ev.display_plate);
-    setPartyId(ev.party_id || (parties[0]?.party_id || ""));
-    setVtype(ev.vehicle_type || Object.keys(rates || {})[0] || "bedford_6w");
+    setPartyId(ev.party_id || "");
+    setVtype(ev.vehicle_type || "");
+    setSaveTrusted(Boolean(ev.party_id));
   }, [ev.ticket_id]);
+
+  const canBillAccount = Boolean(partyId && vtype);
+  const canMarkCash = Boolean(vtype);
 
   const act = async (action) => {
     setErr("");
@@ -25,9 +29,9 @@ function ReviewCard({ ev, parties, rates, kantaId, lang, t, onResolved }) {
       await api.resolveWeighEvent(kantaId, ev.ticket_id, {
         action,
         display_plate: plate || undefined,
-        party_id: partyId || undefined,
-        vehicle_type: vtype,
-        add_vehicle_as_trusted: saveTrusted,
+        party_id: partyId || null,
+        vehicle_type: vtype || undefined,
+        add_vehicle_as_trusted: Boolean(partyId && saveTrusted),
         review_note: note,
       });
       onResolved();
@@ -98,9 +102,14 @@ function ReviewCard({ ev, parties, rates, kantaId, lang, t, onResolved }) {
               <label className="block text-[11px] text-slate-400 mb-1">{t.review.partyLabel}</label>
               <select
                 value={partyId}
-                onChange={(e) => setPartyId(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setPartyId(val);
+                  if (!val) setSaveTrusted(false);
+                }}
                 className="w-full bg-[#090d12] border border-[#233042] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
               >
+                <option value="">N/A</option>
                 {parties.map((p) => (
                   <option key={p.party_id} value={p.party_id}>
                     {p.name}
@@ -116,6 +125,7 @@ function ReviewCard({ ev, parties, rates, kantaId, lang, t, onResolved }) {
                 onChange={(e) => setVtype(e.target.value)}
                 className="w-full bg-[#090d12] border border-[#233042] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
               >
+                <option value="">N/A</option>
                 {Object.entries(rates || {}).map(([k, r]) => (
                   <option key={k} value={k}>
                     {r.label_en} (PKR {r.fee_pkr ?? 0})
@@ -125,12 +135,17 @@ function ReviewCard({ ev, parties, rates, kantaId, lang, t, onResolved }) {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <label
+            className={`flex items-center gap-2 text-xs text-slate-300 ${
+              !partyId ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+            }`}
+          >
             <input
               type="checkbox"
               checked={saveTrusted}
+              disabled={!partyId}
               onChange={(e) => setSaveTrusted(e.target.checked)}
-              className="accent-amber-500 rounded"
+              className="accent-amber-500 rounded disabled:cursor-not-allowed"
             />
             {t.review.saveTrusted}
           </label>
@@ -151,16 +166,16 @@ function ReviewCard({ ev, parties, rates, kantaId, lang, t, onResolved }) {
         <div className="flex flex-wrap gap-2 pt-1">
           <button
             onClick={() => act("APPROVE_KHATA")}
-            disabled={busy}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition"
+            disabled={busy || !canBillAccount}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition disabled:bg-slate-700 disabled:text-slate-400 disabled:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Check className="w-3.5 h-3.5" />
             {t.review.approveKhata}
           </button>
           <button
             onClick={() => act("MARK_CASH")}
-            disabled={busy}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition"
+            disabled={busy || !canMarkCash}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition disabled:bg-slate-700 disabled:text-slate-400 disabled:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Banknote className="w-3.5 h-3.5" />
             {t.review.markCash}

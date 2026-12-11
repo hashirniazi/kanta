@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Camera, Upload, RefreshCw, Scale, AlertTriangle, WifiOff, CloudUpload } from "lucide-react";
+import { Camera, Upload, RefreshCw, Scale, AlertTriangle, WifiOff, CloudUpload, X } from "lucide-react";
 import { api } from "../api";
 import { COMMODITIES, WEIGHT_PRESETS } from "../constants";
 import PlateOverlayImage from "../components/PlateOverlayImage";
@@ -33,7 +33,7 @@ export default function LiveScalePage({
 
   const [weightKg, setWeightKg] = useState(28450);
   const [weighMode, setWeighMode] = useState("AUTO");
-  const [commodity, setCommodity] = useState(COMMODITIES[1]);
+  const [commodity, setCommodity] = useState(COMMODITIES[0]);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [lastResult, setLastResult] = useState(null);
@@ -414,10 +414,22 @@ export default function LiveScalePage({
         <div className="bg-[#111720] border border-[#233042] rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-white">{t.live.beaconTitle}</span>
-            {lastResult?.ticket_id && (
-              <span dir="ltr" className="text-xs font-mono text-slate-400">
-                {lastResult.ticket_id}
-              </span>
+            {lastResult && (
+              <div className="flex items-center gap-2">
+                {lastResult.ticket_id && (
+                  <span dir="ltr" className="text-xs font-mono text-slate-400">
+                    {lastResult.ticket_id}
+                  </span>
+                )}
+                <button
+                  onClick={() => setLastResult(null)}
+                  title="Close result"
+                  aria-label="Close result"
+                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-[#1b2432] transition no-print"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             )}
           </div>
 
@@ -469,6 +481,19 @@ export default function LiveScalePage({
 
         {lastResult && (
           <div className="bg-[#111720] border border-[#233042] rounded-2xl p-4">
+            <div className="flex items-center justify-between mb-2 no-print">
+              <span className="text-xs font-semibold text-slate-300">
+                {t.tabs?.parchis || "Receipt"}
+              </span>
+              <button
+                onClick={() => setLastResult(null)}
+                title="Close receipt"
+                aria-label="Close receipt"
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-[#1b2432] transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
             <ParchiReceipt
               event={lastResult}
               kantaName={settings?.name || kantaId}

@@ -1,4 +1,5 @@
 export const COMMODITIES = [
+  "N/A",
   "Weigh-Only",
   "Rebar / Steel",
   "Precast Concrete Pillars",

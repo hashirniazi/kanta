@@ -9,9 +9,12 @@
 
 ## 1. The Real Problem
 
-Heavy Transport Vehicles (HTVs) are only permitted inside **Rawalpindi and Islamabad after 10:00 PM**, while rural construction sites outside city limits operate throughout the day. A rural construction-materials yard with an industrial weighbridge (*kanta*) therefore runs effectively **24 hours a day**, forcing owners to pay overnight staffing or risk unlogged slips and tare-weight leakage.
+Heavy Transport Vehicles (HTVs) are only permitted inside **Rawalpindi and Islamabad after 10:00 PM**, while rural construction sites outside city limits run all day — creating a **~60% day / 40% night split** (over **21,000 tickets since early–mid 2022** at a real local yard we interviewed, staffed at **~PKR 45,000/month per employee** with yard workers juggling multiple duties).
 
-Meanwhile, drivers still rely on a **physical printed 80mm receipt (*parchi*)** at gates and checkpoints, and owners collect credit balances (*khata*) over **WhatsApp** using per-vehicle-class rates.
+![Legacy LOAD.EXE weighbridge terminal on offline Windows XP](docs/legacy-load-exe.jpg)
+*Real rural weighbridge terminal (`LOAD.EXE` on offline Windows XP, Dec 2026 — shared with permission; card & plate digits blurred for Rule 4 privacy).*
+
+On the ground, yards still rely on **offline Windows XP + 16-bit DOS terminals** (`LOAD.EXE` above) with **PKR 120–450** weigh fees, manual 4-digit plate entry, blank customer fields, `Amount Paid: Y/N` flags, and a **duplicate handwritten paper register** maintained purely out of fear of hard-drive record loss. Worse, unattended scales face physical load-cell tampering via inspection manholes, while **rented trucks** (hired per load by the ordering buyer) don't belong permanently to a single fleet — even though yards *already* have **2 CCTV cameras**, **4 corner load cells**, and a **physical ticket printer** on site.
 
 **Kanta** modernizes the yard without forcing drivers to install an app:
 - **Trusted Fleet 24h Auto-Pass:** Registered vehicles pull onto the scale; the camera captures the number plate, **Amazon Rekognition** reads it, and a **deterministic Python rule engine** verifies confidence, trust status, tare drift, and credit limit before flipping the driver's **Green** beacon, billing **Accounts** using a **flat weigh-in fee per vehicle class** (paired 2nd weigh-out included at `PKR 0`), and generating an 80mm printable receipt backed by an S3 PDF + QR code.
@@ -90,7 +93,7 @@ Designed to run continuously for the entire hackathon well under a `$70` AWS cre
 | **Amazon SNS** | Instant email alert to remote owner whenever a truck triggers a Red flag | `$0.00` (1,000 emails/mo free) |
 | **Total (24-Hour Demo)** | | **Under `$0.50`** |
 
-*Production unit-economics note:* At ~100 trucks/day (~3,000 images/month), Rekognition + serverless storage/DB costs roughly `~$3–4/month` (~PKR 1,000–1,200/month) compared against ~PKR 30,000–40,000/month for overnight operator coverage *(see `docs/research-notes.md`)*.
+*Production unit-economics note:* At ~100 trucks/day (~3,000 images/month), Rekognition + serverless storage/DB costs roughly `~$3–4/month` (~PKR 1,000–1,200/month) compared against ~PKR 45,000/month per yard employee *(see `docs/research-notes.md`)*.
 
 ---
 

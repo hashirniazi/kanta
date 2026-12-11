@@ -3,22 +3,22 @@ import { Plus, Truck, X } from "lucide-react";
 import { api } from "../api";
 
 export default function AddAccountModal({ rates, kantaId, t, onClose, onCreated }) {
-  const rateKeys = Object.keys(rates || {});
-  const defaultType = rateKeys[0] || "bedford_6w";
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("92300");
   const [creditLimit, setCreditLimit] = useState(50000);
   const [notes, setNotes] = useState("");
   const [vehicles, setVehicles] = useState([
-    { plate: "", vehicle_type: defaultType, baseline_tare_kg: "", trusted: true },
+    { plate: "", vehicle_type: "", baseline_tare_kg: "", trusted: true },
   ]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const hasInvalidVehicle = vehicles.some((v) => v.plate.trim().length > 0 && !v.vehicle_type);
+
   const addRow = () =>
     setVehicles((prev) => [
       ...prev,
-      { plate: "", vehicle_type: defaultType, baseline_tare_kg: "", trusted: true },
+      { plate: "", vehicle_type: "", baseline_tare_kg: "", trusted: true },
     ]);
 
   const removeRow = (idx) => {
@@ -154,6 +154,7 @@ export default function AddAccountModal({ rates, kantaId, t, onClose, onCreated 
                 onChange={(e) => updateRow(idx, "vehicle_type", e.target.value)}
                 className="col-span-4 bg-[#111720] border border-[#233042] rounded-lg px-2 py-1.5 text-xs text-white"
               >
+                <option value="">N/A</option>
                 {Object.entries(rates || {}).map(([k, r]) => (
                   <option key={k} value={k}>
                     {r.label_en}
@@ -202,8 +203,8 @@ export default function AddAccountModal({ rates, kantaId, t, onClose, onCreated 
           </button>
           <button
             type="submit"
-            disabled={busy}
-            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs"
+            disabled={busy || !name.trim() || hasInvalidVehicle}
+            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition disabled:bg-slate-700 disabled:text-slate-400 disabled:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? "Saving..." : "Save Account & Vehicles"}
           </button>

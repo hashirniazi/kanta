@@ -19,7 +19,7 @@ export default function AccountDetailView({
   const [showPayBox, setShowPayBox] = useState(false);
 
   const [newPlate, setNewPlate] = useState("");
-  const [newVType, setNewVType] = useState("bedford_6w");
+  const [newVType, setNewVType] = useState("");
   const [newTare, setNewTare] = useState("");
   const [showAddVehicle, setShowAddVehicle] = useState(false);
   const [actionErr, setActionErr] = useState("");
@@ -47,6 +47,7 @@ export default function AccountDetailView({
         trusted: true,
       });
       setNewPlate("");
+      setNewVType("");
       setNewTare("");
       setShowAddVehicle(false);
       onRefresh();
@@ -216,6 +217,7 @@ export default function AccountDetailView({
                   onChange={(e) => setNewVType(e.target.value)}
                   className="bg-[#111720] border border-[#233042] rounded-lg px-2.5 py-1.5 text-xs text-white"
                 >
+                  <option value="">N/A</option>
                   {Object.entries(settings?.rates || {}).map(([k, r]) => (
                     <option key={k} value={k}>
                       {r.label_en}
@@ -235,7 +237,11 @@ export default function AccountDetailView({
                   className="bg-[#111720] border border-[#233042] rounded-lg px-2.5 py-1.5 text-xs font-mono text-white w-28"
                 />
               </div>
-              <button type="submit" className="px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">
+              <button
+                type="submit"
+                disabled={!newPlate.trim() || !newVType}
+                className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition disabled:bg-slate-700 disabled:text-slate-400 disabled:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
                 {t.khata.addBtn}
               </button>
             </form>

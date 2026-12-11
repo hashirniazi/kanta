@@ -375,8 +375,12 @@ def resolve_weigh_event(
                 if party:
                     ev["party_id"] = party["party_id"]
                     ev["party_name"] = party["name"]
+                else:
+                    ev["party_id"] = None
+                    ev["party_name"] = "Walk-In Cash"
             else:
-                ev["party_name"] = ev.get("party_name") or "Walk-In Cash"
+                ev["party_id"] = None
+                ev["party_name"] = "Walk-In Cash"
             ev["status"] = "CASH_PAID"
             ev["payment_type"] = "CASH"
             ev["beacon"] = "GREEN"
