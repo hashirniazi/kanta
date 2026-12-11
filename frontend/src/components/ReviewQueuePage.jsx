@@ -118,7 +118,7 @@ function ReviewCard({ ev, parties, rates, kantaId, lang, t, onResolved }) {
               >
                 {Object.entries(rates || {}).map(([k, r]) => (
                   <option key={k} value={k}>
-                    {r.label_en} (PKR {r.first_weigh_pkr})
+                    {r.label_en} (PKR {r.fee_pkr ?? r.first_weigh_pkr ?? 0})
                   </option>
                 ))}
               </select>

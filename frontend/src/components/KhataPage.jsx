@@ -10,6 +10,8 @@ import {
   Copy,
   Check,
   ShieldCheck,
+  ArrowLeft,
+  ChevronRight,
 } from "lucide-react";
 import { api } from "../api";
 
@@ -21,12 +23,7 @@ function AddPartyModal({ rates, kantaId, t, onClose, onCreated }) {
   const [creditLimit, setCreditLimit] = useState(50000);
   const [notes, setNotes] = useState("");
   const [vehicles, setVehicles] = useState([
-    {
-      plate: "",
-      vehicle_type: defaultType,
-      baseline_tare_kg: rates?.[defaultType]?.default_tare_kg || 4800,
-      trusted: true,
-    },
+    { plate: "", vehicle_type: defaultType, baseline_tare_kg: "", trusted: true },
   ]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -34,24 +31,17 @@ function AddPartyModal({ rates, kantaId, t, onClose, onCreated }) {
   const addRow = () =>
     setVehicles((prev) => [
       ...prev,
-      {
-        plate: "",
-        vehicle_type: defaultType,
-        baseline_tare_kg: rates?.[defaultType]?.default_tare_kg || 4800,
-        trusted: true,
-      },
+      { plate: "", vehicle_type: defaultType, baseline_tare_kg: "", trusted: true },
     ]);
+
+  const removeRow = (idx) => {
+    if (vehicles.length <= 1) return;
+    setVehicles((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   const updateRow = (idx, field, val) => {
     setVehicles((prev) =>
-      prev.map((row, i) => {
-        if (i !== idx) return row;
-        const next = { ...row, [field]: val };
-        if (field === "vehicle_type" && rates?.[val]?.default_tare_kg) {
-          next.baseline_tare_kg = rates[val].default_tare_kg;
-        }
-        return next;
-      })
+      prev.map((row, i) => (i === idx ? { ...row, [field]: val } : row))
     );
   };
 
@@ -90,7 +80,7 @@ function AddPartyModal({ rates, kantaId, t, onClose, onCreated }) {
         className="bg-[#111720] border border-[#233042] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-white">Add Khata Party & Trusted Vehicles</h3>
+          <h3 className="text-base font-bold text-white">Add Khata Party & Fleet</h3>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg bg-[#1b2432] text-slate-300">
             <X className="w-4 h-4" />
           </button>
@@ -150,10 +140,18 @@ function AddPartyModal({ rates, kantaId, t, onClose, onCreated }) {
             <button
               type="button"
               onClick={addRow}
-              className="px-2.5 py-1 rounded-lg bg-[#1b2432] hover:bg-[#233042] border border-[#2d3c52] text-xs text-slate-200"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1b2432] hover:bg-[#233042] border border-[#2d3c52] text-xs text-slate-200"
             >
+              <Plus className="w-3.5 h-3.5" />
               {t.khata.addVehicleBtn}
             </button>
+          </div>
+
+          <div className="grid grid-cols-12 gap-2 text-[10px] uppercase tracking-wider text-slate-500 px-0.5">
+            <div className="col-span-4">Plate #</div>
+            <div className="col-span-4">Vehicle Type</div>
+            <div className="col-span-2">{t.khata.defaultTare}</div>
+            <div className="col-span-2 text-right">24h Auto</div>
           </div>
 
           {vehicles.map((v, idx) => (
@@ -178,21 +176,30 @@ function AddPartyModal({ rates, kantaId, t, onClose, onCreated }) {
               </select>
               <input
                 type="number"
+                min={0}
                 value={v.baseline_tare_kg}
                 onChange={(e) => updateRow(idx, "baseline_tare_kg", e.target.value)}
-                title="Empty tare (kg)"
+                placeholder="e.g. 6400"
                 dir="ltr"
                 className="col-span-2 bg-[#111720] border border-[#233042] rounded-lg px-2 py-1.5 text-xs font-mono text-white"
               />
-              <label className="col-span-2 flex items-center justify-end gap-1 text-[11px] text-slate-300">
+              <div className="col-span-2 flex items-center justify-end gap-1.5">
                 <input
                   type="checkbox"
                   checked={v.trusted}
                   onChange={(e) => updateRow(idx, "trusted", e.target.checked)}
                   className="accent-emerald-500"
                 />
-                24h
-              </label>
+                {vehicles.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeRow(idx)}
+                    className="p-1 text-slate-500 hover:text-red-400"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>
@@ -294,7 +301,7 @@ function WhatsAppModal({ kantaId, party, initialLang, onClose, onConfirmed }) {
         </div>
 
         <textarea
-          rows={12}
+          rows={11}
           value={loading ? "Loading statement..." : message}
           onChange={(e) => setMessage(e.target.value)}
           dir={msgLang === "ur" ? "rtl" : "ltr"}
@@ -339,7 +346,8 @@ export default function KhataPage({
   const parties = partiesData?.parties || [];
   const kpis = partiesData?.kpis || {};
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState(parties[0]?.party_id || "");
+  const [selectedId, setSelectedId] = useState(null);
+  const [detailTab, setDetailTab] = useState("vehicles"); // vehicles | history
   const [showAddModal, setShowAddModal] = useState(false);
   const [waParty, setWaParty] = useState(null);
 
@@ -349,15 +357,20 @@ export default function KhataPage({
 
   const [newPlate, setNewPlate] = useState("");
   const [newVType, setNewVType] = useState("bedford_6w");
-  const [newTare, setNewTare] = useState(4800);
+  const [newTare, setNewTare] = useState("");
   const [showAddVehicle, setShowAddVehicle] = useState(false);
   const [actionErr, setActionErr] = useState("");
 
+  // Reset selection only if active party disappeared (e.g., kanta switch or deletion)
   useEffect(() => {
-    if (parties.length && !parties.some((p) => p.party_id === selectedId)) {
-      setSelectedId(parties[0].party_id);
+    if (selectedId && !parties.some((p) => p.party_id === selectedId)) {
+      setSelectedId(null);
     }
   }, [parties, selectedId]);
+
+  useEffect(() => {
+    setSelectedId(null);
+  }, [kantaId]);
 
   const filtered = parties.filter((p) => {
     const q = query.trim().toLowerCase();
@@ -366,7 +379,7 @@ export default function KhataPage({
     return `${p.name} ${p.phone} ${platesStr}`.toLowerCase().includes(q);
   });
 
-  const activeParty = filtered.find((p) => p.party_id === selectedId) || filtered[0] || null;
+  const activeParty = selectedId ? parties.find((p) => p.party_id === selectedId) || null : null;
   const partyEvents = activeParty
     ? events.filter((e) => e.party_id === activeParty.party_id && e.payment_type === "KHATA")
     : [];
@@ -393,6 +406,7 @@ export default function KhataPage({
         trusted: true,
       });
       setNewPlate("");
+      setNewTare("");
       setShowAddVehicle(false);
       onRefresh();
     } catch (err) {
@@ -418,13 +432,14 @@ export default function KhataPage({
     }
   };
 
-  const utilPct = activeParty && activeParty.credit_limit_pkr > 0
-    ? Math.min(100, Math.round((activeParty.balance_pkr / activeParty.credit_limit_pkr) * 100))
-    : 0;
+  const calcUtil = (p) =>
+    p && p.credit_limit_pkr > 0
+      ? Math.min(100, Math.round((p.balance_pkr / p.credit_limit_pkr) * 100))
+      : 0;
 
   return (
     <div className="space-y-4">
-      {/* Top KPIs + Add+ Button */}
+      {/* Header + Single Add Button */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-white">{t.khata.heading}</h2>
         <button
@@ -436,12 +451,12 @@ export default function KhataPage({
         </button>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* 3 Calm Summary KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
           { label: t.khata.partiesCount, val: kpis.party_count ?? parties.length },
           { label: t.khata.fleetCount, val: `${kpis.trusted_vehicle_count ?? 0} / ${kpis.vehicle_count ?? 0}` },
           { label: t.khata.totalDue, val: `PKR ${Number(kpis.total_balance_pkr || 0).toLocaleString()}` },
-          { label: t.khata.totalLimit, val: `PKR ${Number(kpis.total_credit_limit_pkr || 0).toLocaleString()}` },
         ].map((k, idx) => (
           <div key={idx} className="bg-[#111720] border border-[#233042] rounded-xl p-3">
             <div className="text-[11px] text-slate-400">{k.label}</div>
@@ -452,10 +467,10 @@ export default function KhataPage({
         ))}
       </div>
 
-      {/* Master-Detail */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-4 space-y-2.5">
-          <div className="relative">
+      {/* Landing Grid View (when no party selected) OR Focused Party Detail View */}
+      {!activeParty ? (
+        <div className="space-y-3">
+          <div className="relative max-w-md">
             <Search className="w-4 h-4 text-slate-500 absolute top-2.5 start-3" />
             <input
               value={query}
@@ -465,31 +480,52 @@ export default function KhataPage({
             />
           </div>
 
-          <div className="space-y-2">
+          <p className="text-xs text-slate-400">{t.khata.emptySelect}</p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filtered.map((p) => {
-              const selected = activeParty?.party_id === p.party_id;
+              const pct = calcUtil(p);
               return (
                 <button
                   key={p.party_id}
-                  onClick={() => setSelectedId(p.party_id)}
-                  className={`w-full text-start p-3 rounded-xl border transition ${
-                    selected
-                      ? "bg-[#1b2432] border-amber-500/50"
-                      : "bg-[#111720] border-[#233042] hover:border-slate-600"
-                  }`}
+                  onClick={() => {
+                    setSelectedId(p.party_id);
+                    setDetailTab("vehicles");
+                    setShowPayBox(false);
+                    setShowAddVehicle(false);
+                  }}
+                  className="text-start bg-[#111720] hover:bg-[#161e2a] border border-[#233042] hover:border-amber-500/45 rounded-2xl p-4 space-y-3 transition group"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-sm text-white truncate">{p.name}</span>
-                    <span dir="ltr" className="font-mono text-xs font-bold text-amber-300 shrink-0">
-                      PKR {Number(p.balance_pkr || 0).toLocaleString()}
-                    </span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm text-white truncate">{p.name}</div>
+                      <div className="text-[11px] font-mono text-slate-400 mt-0.5" dir="ltr">
+                        {p.phone}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span dir="ltr" className="font-mono text-sm font-bold text-amber-300">
+                        PKR {Number(p.balance_pkr || 0).toLocaleString()}
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition" />
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+
+                  <div className="h-1.5 rounded-full bg-[#090d12] overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        pct >= 90 ? "bg-red-500" : pct >= 70 ? "bg-amber-500" : "bg-emerald-500"
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {(p.vehicles || []).map((v) => (
                       <span
                         key={v.plate_key}
                         dir="ltr"
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-mono border ${
                           v.trusted
                             ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
                             : "bg-slate-800 text-slate-400 border-slate-700"
@@ -504,125 +540,156 @@ export default function KhataPage({
             })}
           </div>
         </div>
-
-        {/* Active Party Detail */}
-        <div className="lg:col-span-8">
-          {activeParty && (
-            <div className="bg-[#111720] border border-[#233042] rounded-2xl p-5 space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-lg font-bold text-white">{activeParty.name}</h3>
-                  <div className="text-xs text-slate-400 font-mono mt-0.5" dir="ltr">
-                    {activeParty.phone} · {activeParty.notes}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => setShowPayBox((s) => !s)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1b2432] hover:bg-[#233042] border border-[#2d3c52] text-xs font-semibold text-slate-100"
-                  >
-                    <Banknote className="w-3.5 h-3.5 text-amber-400" />
-                    {t.khata.payBtn}
-                  </button>
-                  <button
-                    onClick={() => setWaParty(activeParty)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    {t.khata.whatsappBtn}
-                  </button>
-                </div>
+      ) : (
+        <div className="bg-[#111720] border border-[#233042] rounded-2xl p-5 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <button
+                onClick={() => setSelectedId(null)}
+                className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 font-medium mb-1"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                {t.khata.backToList}
+              </button>
+              <h3 className="text-lg font-bold text-white">{activeParty.name}</h3>
+              <div className="text-xs text-slate-400 font-mono" dir="ltr">
+                {activeParty.phone}
+                {activeParty.notes ? ` · ${activeParty.notes}` : ""}
               </div>
+            </div>
 
-              {/* Balance & Credit Utilization */}
-              <div className="bg-[#090d12] border border-[#233042] rounded-xl p-3.5 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">{t.khata.creditUsed}</span>
-                  <span dir="ltr" className="font-mono font-bold text-white">
-                    PKR {Number(activeParty.balance_pkr || 0).toLocaleString()} /{" "}
-                    {Number(activeParty.credit_limit_pkr || 0).toLocaleString()} ({utilPct}%)
-                  </span>
-                </div>
-                <div className="h-2 rounded-full bg-[#1b2432] overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      utilPct >= 90 ? "bg-red-500" : utilPct >= 70 ? "bg-amber-500" : "bg-emerald-500"
-                    }`}
-                    style={{ width: `${utilPct}%` }}
-                  />
-                </div>
-              </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setShowPayBox((s) => !s)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1b2432] hover:bg-[#233042] border border-[#2d3c52] text-xs font-semibold text-slate-100"
+              >
+                <Banknote className="w-3.5 h-3.5 text-amber-400" />
+                {t.khata.payBtn}
+              </button>
+              <button
+                onClick={() => setWaParty(activeParty)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition"
+              >
+                <MessageCircle className="w-4 h-4" />
+                {t.khata.whatsappBtn}
+              </button>
+            </div>
+          </div>
 
-              {actionErr && <div className="text-xs text-red-400">{actionErr}</div>}
+          {/* Slim Balance Bar */}
+          <div className="bg-[#090d12] border border-[#233042] rounded-xl p-3 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-400">{t.khata.creditUsed}</span>
+              <span dir="ltr" className="font-mono font-bold text-white">
+                PKR {Number(activeParty.balance_pkr || 0).toLocaleString()} /{" "}
+                {Number(activeParty.credit_limit_pkr || 0).toLocaleString()} ({calcUtil(activeParty)}%)
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-[#1b2432] overflow-hidden">
+              <div
+                className={`h-full rounded-full ${
+                  calcUtil(activeParty) >= 90
+                    ? "bg-red-500"
+                    : calcUtil(activeParty) >= 70
+                    ? "bg-amber-500"
+                    : "bg-emerald-500"
+                }`}
+                style={{ width: `${calcUtil(activeParty)}%` }}
+              />
+            </div>
+          </div>
 
-              {/* Inline Payment Form */}
-              {showPayBox && (
+          {actionErr && <div className="text-xs text-red-400">{actionErr}</div>}
+
+          {showPayBox && (
+            <form
+              onSubmit={handlePaySubmit}
+              className="bg-[#090d12] border border-amber-500/35 rounded-xl p-3 flex flex-wrap gap-2 items-center"
+            >
+              <input
+                type="number"
+                min={1}
+                required
+                value={payAmt}
+                onChange={(e) => setPayAmt(e.target.value)}
+                placeholder="Amount PKR"
+                dir="ltr"
+                className="bg-[#111720] border border-[#233042] rounded-lg px-3 py-1.5 text-xs font-mono text-white w-36"
+              />
+              <input
+                value={payNote}
+                onChange={(e) => setPayNote(e.target.value)}
+                placeholder="Receipt / Cash / JazzCash note"
+                className="flex-1 min-w-[180px] bg-[#111720] border border-[#233042] rounded-lg px-3 py-1.5 text-xs text-white"
+              />
+              <button
+                type="submit"
+                className="px-3.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs"
+              >
+                Save Payment
+              </button>
+            </form>
+          )}
+
+          {/* Sub-tabs inside party detail: Vehicles | Weigh History */}
+          <div className="flex items-center justify-between border-b border-[#233042] pb-2">
+            <div className="flex gap-2">
+              <button
+                onClick={() => setDetailTab("vehicles")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  detailTab === "vehicles"
+                    ? "bg-amber-500/15 text-amber-300 border border-amber-500/40"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {t.khata.vehiclesTitle} ({(activeParty.vehicles || []).length})
+              </button>
+              <button
+                onClick={() => setDetailTab("history")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  detailTab === "history"
+                    ? "bg-amber-500/15 text-amber-300 border border-amber-500/40"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {t.khata.weighsTitle} ({partyEvents.length})
+              </button>
+            </div>
+
+            {detailTab === "vehicles" && (
+              <button
+                onClick={() => setShowAddVehicle((s) => !s)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1b2432] border border-[#2d3c52] text-xs text-slate-200 hover:bg-[#233042]"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                {t.khata.addVehicleBtn}
+              </button>
+            )}
+          </div>
+
+          {detailTab === "vehicles" ? (
+            <div className="space-y-3">
+              {showAddVehicle && (
                 <form
-                  onSubmit={handlePaySubmit}
-                  className="bg-[#090d12] border border-amber-500/35 rounded-xl p-3 flex flex-wrap gap-2 items-center"
+                  onSubmit={handleAddInlineVehicle}
+                  className="bg-[#090d12] border border-[#233042] rounded-xl p-3 flex flex-wrap gap-2 items-end"
                 >
-                  <input
-                    type="number"
-                    min={1}
-                    required
-                    value={payAmt}
-                    onChange={(e) => setPayAmt(e.target.value)}
-                    placeholder="Amount PKR"
-                    dir="ltr"
-                    className="bg-[#111720] border border-[#233042] rounded-lg px-3 py-1.5 text-xs font-mono text-white w-36"
-                  />
-                  <input
-                    value={payNote}
-                    onChange={(e) => setPayNote(e.target.value)}
-                    placeholder="Receipt / Cash / JazzCash note"
-                    className="flex-1 min-w-[180px] bg-[#111720] border border-[#233042] rounded-lg px-3 py-1.5 text-xs text-white"
-                  />
-                  <button
-                    type="submit"
-                    className="px-3.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs"
-                  >
-                    Save Payment
-                  </button>
-                </form>
-              )}
-
-              {/* Registered Vehicles */}
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                    <Truck className="w-4 h-4 text-amber-400" />
-                    {t.khata.vehiclesTitle}
-                  </span>
-                  <button
-                    onClick={() => setShowAddVehicle((s) => !s)}
-                    className="px-2.5 py-1 rounded-lg bg-[#1b2432] border border-[#2d3c52] text-xs text-slate-200 hover:bg-[#233042]"
-                  >
-                    {t.khata.addVehicleBtn}
-                  </button>
-                </div>
-
-                {showAddVehicle && (
-                  <form
-                    onSubmit={handleAddInlineVehicle}
-                    className="bg-[#090d12] border border-[#233042] rounded-xl p-3 flex flex-wrap gap-2 items-center"
-                  >
+                  <div>
+                    <label className="block text-[10px] text-slate-400 mb-1">Plate #</label>
                     <input
                       required
                       value={newPlate}
                       onChange={(e) => setNewPlate(e.target.value.toUpperCase())}
-                      placeholder="Plate (e.g. ICT-550)"
+                      placeholder="ICT-550"
                       dir="ltr"
                       className="bg-[#111720] border border-[#233042] rounded-lg px-2.5 py-1.5 text-xs font-mono text-white w-36"
                     />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400 mb-1">Vehicle Type</label>
                     <select
                       value={newVType}
-                      onChange={(e) => {
-                        const vt = e.target.value;
-                        setNewVType(vt);
-                        if (settings?.rates?.[vt]?.default_tare_kg) {
-                          setNewTare(settings.rates[vt].default_tare_kg);
-                        }
-                      }}
+                      onChange={(e) => setNewVType(e.target.value)}
                       className="bg-[#111720] border border-[#233042] rounded-lg px-2.5 py-1.5 text-xs text-white"
                     >
                       {Object.entries(settings?.rates || {}).map(([k, r]) => (
@@ -631,107 +698,129 @@ export default function KhataPage({
                         </option>
                       ))}
                     </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400 mb-1">{t.khata.defaultTare}</label>
                     <input
                       type="number"
+                      min={0}
                       value={newTare}
                       onChange={(e) => setNewTare(e.target.value)}
+                      placeholder="6400"
                       dir="ltr"
                       className="bg-[#111720] border border-[#233042] rounded-lg px-2.5 py-1.5 text-xs font-mono text-white w-28"
                     />
-                    <button
-                      type="submit"
-                      className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs"
-                    >
-                      Add
-                    </button>
-                  </form>
-                )}
+                  </div>
+                  <button
+                    type="submit"
+                    className="px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs"
+                  >
+                    {t.khata.addBtn}
+                  </button>
+                </form>
+              )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {(activeParty.vehicles || []).map((v) => (
-                    <div
-                      key={v.plate_key}
-                      className="bg-[#090d12] border border-[#233042] rounded-xl p-3 flex items-center justify-between gap-2"
-                    >
-                      <div>
-                        <div dir="ltr" className="font-mono font-bold text-sm text-white">
-                          {v.display_plate}
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                          {settings?.rates?.[v.vehicle_type]?.label_en || v.vehicle_type} ·{" "}
-                          <span dir="ltr" className="font-mono">
-                            Tare {Number(v.baseline_tare_kg || 0).toLocaleString()} kg
-                          </span>
-                        </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {(activeParty.vehicles || []).map((v) => (
+                  <div
+                    key={v.plate_key}
+                    className="bg-[#090d12] border border-[#233042] rounded-xl p-3 flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div dir="ltr" className="font-mono font-bold text-sm text-white">
+                        {v.display_plate}
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => handleToggleTrusted(v)}
-                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold border transition ${
-                            v.trusted
-                              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
-                              : "bg-slate-800 text-slate-400 border-slate-700"
-                          }`}
-                        >
-                          <ShieldCheck className="w-3 h-3" />
-                          {v.trusted ? t.khata.trustedBadge : t.khata.manualBadge}
-                        </button>
-                        <button
-                          onClick={() => handleDeleteVehicle(v)}
-                          title="Remove vehicle"
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                      <div className="text-[11px] text-slate-400">
+                        {settings?.rates?.[v.vehicle_type]?.label_en || v.vehicle_type} ·{" "}
+                        <span dir="ltr" className="font-mono">
+                          Tare {Number(v.baseline_tare_kg || 0).toLocaleString()} kg
+                        </span>
                       </div>
                     </div>
-                  ))}
-                </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => handleToggleTrusted(v)}
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold border transition ${
+                          v.trusted
+                            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                            : "bg-slate-800 text-slate-400 border-slate-700"
+                        }`}
+                      >
+                        <ShieldCheck className="w-3 h-3" />
+                        {v.trusted ? t.khata.trustedBadge : t.khata.manualBadge}
+                      </button>
+                      <button
+                        onClick={() => handleDeleteVehicle(v)}
+                        title="Remove vehicle"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="overflow-x-auto bg-[#090d12] border border-[#233042] rounded-xl">
+                <table className="w-full text-xs text-left">
+                  <thead className="text-slate-400 border-b border-[#233042]">
+                    <tr>
+                      <th className="py-2 px-3">Ticket</th>
+                      <th className="py-2 px-3">Plate</th>
+                      <th className="py-2 px-3">Weight</th>
+                      <th className="py-2 px-3">Fee</th>
+                      <th className="py-2 px-3">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#1b2432]">
+                    {partyEvents.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="py-4 text-center text-slate-500">
+                          No Khata-billed weigh events yet.
+                        </td>
+                      </tr>
+                    )}
+                    {partyEvents.map((ev) => (
+                      <tr key={ev.ticket_id}>
+                        <td className="py-2 px-3 font-mono text-amber-300" dir="ltr">{ev.ticket_id}</td>
+                        <td className="py-2 px-3 font-mono text-white" dir="ltr">{ev.display_plate}</td>
+                        <td className="py-2 px-3 font-mono" dir="ltr">
+                          {Number(ev.net_kg || ev.gross_kg || 0).toLocaleString()} kg
+                        </td>
+                        <td className="py-2 px-3 font-mono font-bold text-emerald-300" dir="ltr">
+                          PKR {Number(ev.fee_pkr || 0).toLocaleString()}
+                        </td>
+                        <td className="py-2 px-3 font-mono text-slate-400" dir="ltr">{ev.timestamp_pkt}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
-              {/* Itemized Weighs */}
-              <div className="space-y-2">
-                <div className="text-xs font-semibold text-slate-200">{t.khata.weighsTitle}</div>
-                <div className="overflow-x-auto bg-[#090d12] border border-[#233042] rounded-xl">
-                  <table className="w-full text-xs text-left">
-                    <thead className="text-slate-400 border-b border-[#233042]">
-                      <tr>
-                        <th className="py-2 px-3">Ticket</th>
-                        <th className="py-2 px-3">Plate</th>
-                        <th className="py-2 px-3">Weight</th>
-                        <th className="py-2 px-3">Fee</th>
-                        <th className="py-2 px-3">Time</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#1b2432]">
-                      {partyEvents.length === 0 && (
-                        <tr>
-                          <td colSpan={5} className="py-4 text-center text-slate-500">
-                            No Khata-billed weigh events yet.
-                          </td>
-                        </tr>
-                      )}
-                      {partyEvents.map((ev) => (
-                        <tr key={ev.ticket_id}>
-                          <td className="py-2 px-3 font-mono text-amber-300" dir="ltr">{ev.ticket_id}</td>
-                          <td className="py-2 px-3 font-mono text-white" dir="ltr">{ev.display_plate}</td>
-                          <td className="py-2 px-3 font-mono" dir="ltr">
-                            {Number(ev.net_kg || ev.gross_kg || 0).toLocaleString()} kg
-                          </td>
-                          <td className="py-2 px-3 font-mono font-bold text-emerald-300" dir="ltr">
-                            PKR {Number(ev.fee_pkr || 0).toLocaleString()}
-                          </td>
-                          <td className="py-2 px-3 font-mono text-slate-400" dir="ltr">{ev.timestamp_pkt}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+              {activeParty.payments?.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold text-slate-300">{t.khata.paymentsTitle}</div>
+                  <div className="space-y-1">
+                    {activeParty.payments.map((pay) => (
+                      <div
+                        key={pay.payment_id}
+                        className="bg-[#090d12] border border-[#233042] rounded-xl px-3 py-2 flex items-center justify-between text-xs"
+                      >
+                        <span className="text-slate-300">{pay.note || pay.payment_id}</span>
+                        <span dir="ltr" className="font-mono font-bold text-emerald-300">
+                          PKR {Number(pay.amount_pkr || 0).toLocaleString()} · {String(pay.timestamp_pkt || "").slice(0, 10)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
         </div>
-      </div>
+      )}
 
       {showAddModal && (
         <AddPartyModal

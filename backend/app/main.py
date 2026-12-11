@@ -42,7 +42,7 @@ from app.models import (
 )
 from app.pdf_parchi import build_parchi_pdf
 from app.plates import normalize_plate, parse_plate_detections
-from app.rules import determine_shift, evaluate_weigh
+from app.rules import determine_shift, evaluate_weigh, get_rate_fee
 from app.whatsapp import format_whatsapp_khata
 
 db = KantaDB()
@@ -635,9 +635,7 @@ def resolve_weigh_event(
     vtype = body.vehicle_type or ev.get("vehicle_type") or "bedford_6w"
     rate = rates.get(vtype) or next(iter(rates.values()), {
         "label_en": "6-Wheeler (Bedford / Mazda)",
-        "first_weigh_pkr": 500,
-        "second_weigh_pkr": 200,
-        "night_surcharge_pkr": 100,
+        "fee_pkr": 500,
     })
 
     if body.action == "REJECT":
@@ -647,13 +645,8 @@ def resolve_weigh_event(
         ev["fee_pkr"] = 0
         ev["is_open"] = False
     else:
-        shift = ev.get("shift", "DAY")
-        night_extra = int(rate.get("night_surcharge_pkr", 0)) if shift == "NIGHT" else 0
         stage = ev.get("weigh_stage", "FIRST")
-        if stage == "SECOND":
-            ev["fee_pkr"] = int(rate.get("second_weigh_pkr", 0))
-        else:
-            ev["fee_pkr"] = int(rate.get("first_weigh_pkr", 500)) + night_extra
+        ev["fee_pkr"] = 0 if stage == "SECOND" else get_rate_fee(rate)
 
         ev["vehicle_type"] = vtype
         ev["vehicle_type_label"] = rate.get("label_en", vtype)
@@ -680,7 +673,7 @@ def resolve_weigh_event(
                             "display_plate": ev["display_plate"],
                             "party_id": party["party_id"],
                             "vehicle_type": vtype,
-                            "baseline_tare_kg": float(ev.get("tare_kg") or rate.get("default_tare_kg") or 0),
+                            "baseline_tare_kg": float(ev.get("tare_kg") or 0.0),
                             "trusted": True,
                             "created_at": now_utc_iso(),
                         }

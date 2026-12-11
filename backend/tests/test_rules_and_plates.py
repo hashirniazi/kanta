@@ -16,17 +16,11 @@ SAMPLE_SETTINGS = {
     "rates": {
         "dumper_10w": {
             "label_en": "10-Wheeler Dumper",
-            "first_weigh_pkr": 800,
-            "second_weigh_pkr": 300,
-            "night_surcharge_pkr": 150,
-            "default_tare_kg": 6400,
+            "fee_pkr": 800,
         },
         "bedford_6w": {
             "label_en": "6-Wheeler (Bedford / Mazda)",
-            "first_weigh_pkr": 500,
-            "second_weigh_pkr": 200,
-            "night_surcharge_pkr": 100,
-            "default_tare_kg": 4800,
+            "fee_pkr": 500,
         },
     },
 }
@@ -54,6 +48,49 @@ def test_parse_two_line_stacked_plate():
     assert res["confidence"] == 96.5
 
 
+def test_parse_punjab_irl_stacked_year_and_serial():
+    detections = {
+        "lines": [
+            {"text": "LEB-09", "confidence": 94.4, "bbox": {"left": 0.48, "top": 0.78, "width": 0.12, "height": 0.06}},
+            {"text": "6635", "confidence": 99.6, "bbox": {"left": 0.48, "top": 0.84, "width": 0.09, "height": 0.04}},
+            {"text": "PUNJAB", "confidence": 90.0, "bbox": {"left": 0.44, "top": 0.87, "width": 0.04, "height": 0.01}},
+        ],
+        "words": [],
+    }
+    res = parse_plate_detections(detections)
+    assert res["plate_key"] == "LEB6635"
+    assert res["display_plate"] == "LEB-6635"
+
+    detections_lep = {
+        "lines": [
+            {"text": "LEP 18", "confidence": 99.1, "bbox": {"left": 0.70, "top": 0.83, "width": 0.11, "height": 0.03}},
+            {"text": "3525A", "confidence": 94.9, "bbox": {"left": 0.71, "top": 0.87, "width": 0.10, "height": 0.03}},
+        ],
+        "words": [],
+    }
+    res_lep = parse_plate_detections(detections_lep)
+    assert res_lep["plate_key"] == "LEP3525A"
+    assert res_lep["display_plate"] == "LEP-3525A"
+
+
+def test_ignore_english_prose_in_non_plate_screenshot():
+    detections = {
+        "lines": [
+            {"text": "Officer sign in", "confidence": 99.5, "bbox": {"left": 0.38, "top": 0.32, "width": 0.08, "height": 0.02}},
+            {"text": "5 wrong passwords lock the account for 15 minutes.", "confidence": 98.8, "bbox": {"left": 0.39, "top": 0.64, "width": 0.20, "height": 0.01}},
+        ],
+        "words": [
+            {"text": "Sign", "confidence": 99.0, "bbox": {"left": 0.48, "top": 0.58, "width": 0.03, "height": 0.018}},
+            {"text": "in", "confidence": 99.2, "bbox": {"left": 0.45, "top": 0.32, "width": 0.01, "height": 0.022}},
+            {"text": "5", "confidence": 98.5, "bbox": {"left": 0.39, "top": 0.64, "width": 0.01, "height": 0.014}},
+            {"text": "15", "confidence": 98.5, "bbox": {"left": 0.55, "top": 0.64, "width": 0.02, "height": 0.014}},
+        ],
+    }
+    res = parse_plate_detections(detections)
+    assert res["plate_key"] == ""
+    assert res["display_plate"] == "UNREADABLE"
+
+
 def test_parse_prefers_known_fleet_plate():
     detections = {
         "lines": [
@@ -73,19 +110,19 @@ def test_determine_shift_auto_post_10pm():
     assert determine_shift(SAMPLE_SETTINGS, early) == "DAY"
 
 
-def test_clean_first_and_second_weigh_pairing_with_night_surcharge():
+def test_clean_first_and_second_weigh_pairing_flat_fee():
     plate_res = {"plate_key": "ICT902", "display_plate": "ICT-902", "confidence": 98.0}
     vehicle = {"plate_key": "ICT902", "vehicle_type": "dumper_10w", "baseline_tare_kg": 6400, "trusted": True}
     party = {"party_id": "PTY-1", "credit_limit_pkr": 25000, "balance_pkr": 1000}
 
-    # Loaded first weigh (28,450 kg vs baseline 6,400 kg) must NOT false-trigger TARE_DRIFT
+    # Flat weigh fee applies regardless of NIGHT shift (no night surcharge)
     r1 = evaluate_weigh(plate_res, 28450, "AUTO", "NIGHT", SAMPLE_SETTINGS, vehicle, party, open_ticket=None)
     assert r1["beacon"] == "GREEN"
     assert r1["status"] == "OPEN_FIRST_WEIGH"
-    assert r1["fee_pkr"] == 950  # 800 + 150 night surcharge
+    assert r1["fee_pkr"] == 800
     assert r1["flags"] == []
 
-    # Second weigh empty (6,450 kg -> 0.78% drift, within 8%) closes pair cleanly
+    # Second weigh-out closes pair; 0 additional fee (included in single weigh cost)
     open_t = {"ticket_id": "KNT01-1005", "first_weight_kg": 28450}
     r2 = evaluate_weigh(plate_res, 6450, "AUTO", "NIGHT", SAMPLE_SETTINGS, vehicle, party, open_ticket=open_t)
     assert r2["beacon"] == "GREEN"
@@ -94,7 +131,7 @@ def test_clean_first_and_second_weigh_pairing_with_night_surcharge():
     assert r2["gross_kg"] == 28450
     assert r2["tare_kg"] == 6450
     assert r2["net_kg"] == 22000
-    assert r2["fee_pkr"] == 300
+    assert r2["fee_pkr"] == 0
 
 
 def test_tare_drift_flagged():
@@ -103,7 +140,6 @@ def test_tare_drift_flagged():
     party = {"party_id": "PTY-1", "credit_limit_pkr": 25000, "balance_pkr": 0}
     open_t = {"ticket_id": "KNT01-1005", "first_weight_kg": 28450}
 
-    # Empty return 7,300 kg is +14.06% vs 6,400 kg -> must flag TARE_DRIFT
     res = evaluate_weigh(plate_res, 7300, "AUTO", "DAY", SAMPLE_SETTINGS, vehicle, party, open_ticket=open_t)
     assert res["beacon"] == "RED"
     assert res["status"] == "PENDING_REVIEW"

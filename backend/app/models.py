@@ -47,10 +47,7 @@ class RateItemIn(BaseModel):
     label_en: str = Field(..., min_length=1, max_length=80)
     label_roman: str = Field(..., min_length=1, max_length=80)
     label_ur: str = Field(..., min_length=1, max_length=80)
-    first_weigh_pkr: int = Field(..., ge=0)
-    second_weigh_pkr: int = Field(default=0, ge=0)
-    night_surcharge_pkr: int = Field(default=0, ge=0)
-    default_tare_kg: int = Field(default=0, ge=0)
+    fee_pkr: int = Field(..., ge=0)
 
 
 class RatesReplaceIn(BaseModel):

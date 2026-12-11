@@ -24,11 +24,9 @@ const COMMODITIES = [
 ];
 
 const WEIGHT_PRESETS = [
-  { label: "2,850 kg", val: 2850 },
-  { label: "6,400 kg (Tare)", val: 6400 },
-  { label: "11,200 kg", val: 11200 },
+  { label: "6,400 kg", val: 6400 },
   { label: "12,100 kg (Drift)", val: 12100 },
-  { label: "28,450 kg (Gross)", val: 28450 },
+  { label: "28,450 kg", val: 28450 },
 ];
 
 export default function LiveKantaPage({
@@ -51,7 +49,7 @@ export default function LiveKantaPage({
   const [cameraError, setCameraError] = useState("");
   const [mirrored, setMirrored] = useState(false);
 
-  const [sourceMode, setSourceMode] = useState("webcam"); // webcam | upload | sample
+  const [sourceMode, setSourceMode] = useState("webcam");
   const [previewDataUrl, setPreviewDataUrl] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [selectedSampleName, setSelectedSampleName] = useState("");
@@ -148,7 +146,6 @@ export default function LiveKantaPage({
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     const ctx = canvas.getContext("2d");
-    // Un-mirrored full-frame capture so Rekognition reads text left-to-right cleanly
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
@@ -196,9 +193,7 @@ export default function LiveKantaPage({
     }
   };
 
-  const beaconState = submitting
-    ? "AMBER"
-    : lastResult?.beacon || "READY";
+  const beaconState = submitting ? "AMBER" : lastResult?.beacon || "READY";
 
   const flagText = (f) => {
     if (lang === "ur") return f.message_ur;
@@ -208,9 +203,8 @@ export default function LiveKantaPage({
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-      {/* Left 7 Cols: Live Webcam + Digital Scale Indicator */}
-      <div className="xl:col-span-7 space-y-5">
-        {/* Camera Feed Card */}
+      {/* Left 7 Cols: Camera + Compact Scale Control */}
+      <div className="xl:col-span-7 space-y-4">
         <div className="bg-[#111720] border border-[#233042] rounded-2xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -256,7 +250,7 @@ export default function LiveKantaPage({
             </div>
           </div>
 
-          <div className="relative rounded-xl overflow-hidden bg-[#090d12] border border-[#233042] aspect-video flex items-center justify-center">
+          <div className="relative rounded-xl overflow-hidden bg-[#090d12] border border-[#233042] aspect-[16/10] max-h-[300px] w-full flex items-center justify-center">
             <video
               ref={videoRef}
               autoPlay
@@ -300,7 +294,7 @@ export default function LiveKantaPage({
           </div>
 
           {/* Quick Demo Plate Buttons */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-medium text-slate-400">{t.live.sampleLabel}:</span>
             {samples.map((s) => (
               <button
@@ -320,115 +314,91 @@ export default function LiveKantaPage({
           </div>
         </div>
 
-        {/* Digital Scale & Weigh Controls */}
-        <div className="bg-[#111720] border border-[#233042] rounded-2xl p-4 space-y-4">
-          <div className="flex items-center justify-between">
+        {/* Compact Digital Scale & Capture Bar */}
+        <div className="bg-[#111720] border border-[#233042] rounded-2xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
               <Scale className="w-4 h-4 text-emerald-400" />
               {t.live.scaleTitle}
             </div>
-            <span className="text-[11px] font-mono text-slate-400" dir="ltr">
-              9600-8-N-1 · LIVE
-            </span>
-          </div>
-
-          {/* Glowing LED Readout */}
-          <div className="bg-[#06090d] border border-[#1f2c3d] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="text-[11px] uppercase tracking-wider text-slate-500">
-                {t.live.weightKg}
-              </div>
-              <div
-                dir="ltr"
-                className="led-readout font-mono font-bold text-4xl sm:text-5xl text-emerald-400 tabular-nums mt-1"
-              >
-                {Number(weightKg || 0).toLocaleString()} <span className="text-xl text-emerald-600">kg</span>
-              </div>
-            </div>
-            <div className="w-full sm:w-44">
-              <input
-                type="number"
-                min={100}
-                max={80000}
-                step={50}
-                value={weightKg}
-                onChange={(e) => setWeightKg(Number(e.target.value))}
-                dir="ltr"
-                className="w-full bg-[#111720] border border-[#233042] rounded-lg px-3 py-2 text-right font-mono text-lg text-white focus:outline-none focus:border-amber-500"
-              />
+            <div className="flex flex-wrap gap-1.5" dir="ltr">
+              {WEIGHT_PRESETS.map((p) => (
+                <button
+                  key={p.val}
+                  onClick={() => setWeightKg(p.val)}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-mono border transition ${
+                    Number(weightKg) === p.val
+                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50"
+                      : "bg-[#090d12] text-slate-400 border-[#233042] hover:text-slate-200"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <input
-            type="range"
-            min={500}
-            max={45000}
-            step={50}
-            value={Math.min(Math.max(weightKg || 500, 500), 45000)}
-            onChange={(e) => setWeightKg(Number(e.target.value))}
-            className="w-full accent-amber-500"
-          />
-
-          <div className="flex flex-wrap gap-1.5" dir="ltr">
-            {WEIGHT_PRESETS.map((p) => (
-              <button
-                key={p.val}
-                onClick={() => setWeightKg(p.val)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition ${
-                  Number(weightKg) === p.val
-                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50"
-                    : "bg-[#090d12] text-slate-300 border-[#233042] hover:border-slate-500"
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+          {/* Inline LED Readout + Weight Input */}
+          <div className="bg-[#06090d] border border-[#1f2c3d] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div
+              dir="ltr"
+              className="led-readout font-mono font-bold text-3xl sm:text-4xl text-emerald-400 tabular-nums"
+            >
+              {Number(weightKg || 0).toLocaleString()} <span className="text-lg text-emerald-600">kg</span>
+            </div>
+            <input
+              type="number"
+              min={100}
+              max={80000}
+              step={50}
+              value={weightKg}
+              onChange={(e) => setWeightKg(Number(e.target.value))}
+              dir="ltr"
+              aria-label={t.live.weightKg}
+              className="w-36 bg-[#111720] border border-[#233042] rounded-lg px-3 py-1.5 text-right font-mono text-base text-white focus:outline-none focus:border-amber-500"
+            />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">{t.live.weighMode}</label>
-              <div className="grid grid-cols-2 gap-1.5 bg-[#090d12] p-1 rounded-xl border border-[#233042]">
-                {[
-                  { id: "AUTO", label: t.live.modeAuto },
-                  { id: "SINGLE", label: t.live.modeSingle },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => setWeighMode(m.id)}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-medium transition ${
-                      weighMode === m.id
-                        ? "bg-amber-500 text-slate-950 font-semibold"
-                        : "text-slate-300 hover:text-white"
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
+          {/* Slim Mode + Material Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+            <div className="grid grid-cols-2 gap-1 bg-[#090d12] p-1 rounded-xl border border-[#233042]">
+              {[
+                { id: "AUTO", label: t.live.modeAuto },
+                { id: "SINGLE", label: t.live.modeSingle },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => setWeighMode(m.id)}
+                  className={`py-1.5 px-2 rounded-lg text-xs font-medium transition ${
+                    weighMode === m.id
+                      ? "bg-amber-500 text-slate-950 font-semibold"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
             </div>
 
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">{t.live.commodity}</label>
-              <select
-                value={commodity}
-                onChange={(e) => setCommodity(e.target.value)}
-                className="w-full bg-[#090d12] border border-[#233042] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
-              >
-                {COMMODITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <select
+              value={commodity}
+              onChange={(e) => setCommodity(e.target.value)}
+              aria-label={t.live.commodity}
+              className="w-full bg-[#090d12] border border-[#233042] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+            >
+              {COMMODITIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
           </div>
 
           {offlineMode && (
-            <div className="bg-amber-500/10 border border-amber-500/35 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
+            <div className="bg-amber-500/10 border border-amber-500/35 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
               <span className="flex items-center gap-2">
                 <WifiOff className="w-4 h-4 text-amber-400" />
-                Offline Simulation Active ({offlineQueue.length} queued)
+                Offline Queue ({offlineQueue.length})
               </span>
               {offlineQueue.length > 0 && (
                 <button
@@ -451,7 +421,7 @@ export default function LiveKantaPage({
           <button
             onClick={handleCaptureAndWeigh}
             disabled={submitting}
-            className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/15"
+            className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/15"
           >
             {submitting
               ? t.live.processing
@@ -462,9 +432,8 @@ export default function LiveKantaPage({
         </div>
       </div>
 
-      {/* Right 5 Cols: Driver Light + AWS Inspection + Printable Parchi */}
-      <div className="xl:col-span-5 space-y-5">
-        {/* Driver Beacon Card */}
+      {/* Right 5 Cols: Driver Light + AWS Proof + Parchi */}
+      <div className="xl:col-span-5 space-y-4">
         <div className="bg-[#111720] border border-[#233042] rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-white">{t.live.beaconTitle}</span>
@@ -476,7 +445,7 @@ export default function LiveKantaPage({
           </div>
 
           <div
-            className={`rounded-xl p-4 border flex items-center gap-4 transition ${
+            className={`rounded-xl p-3.5 border flex items-center gap-3.5 transition ${
               beaconState === "GREEN"
                 ? "bg-emerald-500/10 border-emerald-500/40"
                 : beaconState === "AMBER"
@@ -487,7 +456,7 @@ export default function LiveKantaPage({
             }`}
           >
             <div
-              className={`w-12 h-12 rounded-full shrink-0 flex items-center justify-center ${
+              className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center ${
                 beaconState === "GREEN"
                   ? "bg-emerald-500 shadow-[0_0_24px_rgba(16,185,129,0.75)]"
                   : beaconState === "AMBER"
@@ -497,9 +466,9 @@ export default function LiveKantaPage({
                   : "bg-slate-700"
               }`}
             >
-              {beaconState === "GREEN" && <CheckCircle2 className="w-7 h-7 text-slate-950" />}
-              {beaconState === "RED" && <XCircle className="w-7 h-7 text-white" />}
-              {beaconState === "AMBER" && <RefreshCw className="w-6 h-6 text-slate-950 animate-spin" />}
+              {beaconState === "GREEN" && <CheckCircle2 className="w-6 h-6 text-slate-950" />}
+              {beaconState === "RED" && <XCircle className="w-6 h-6 text-white" />}
+              {beaconState === "AMBER" && <RefreshCw className="w-5 h-5 text-slate-950 animate-spin" />}
             </div>
             <div className="min-w-0">
               <div className="font-bold text-sm text-white">
@@ -529,35 +498,18 @@ export default function LiveKantaPage({
                 confidence={lastResult.rekognition_confidence}
               />
 
-              {/* AWS Latency Strip */}
               {lastResult.latencies_ms && (
-                <div className="bg-[#090d12] border border-[#233042] rounded-xl p-2.5 space-y-1.5">
-                  <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                    {t.live.latencies}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5 text-[11px] font-mono" dir="ltr">
-                    <span className="px-2 py-0.5 rounded bg-[#1b2432] text-sky-300">
-                      S3: {lastResult.latencies_ms.s3_photo_ms}ms
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#1b2432] text-fuchsia-300">
-                      Rekognition: {lastResult.latencies_ms.rekognition_ms}ms
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#1b2432] text-emerald-300">
-                      PDF+S3: {lastResult.latencies_ms.pdf_s3_ms}ms
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#1b2432] text-amber-300">
-                      DDB: {lastResult.latencies_ms.ddb_ms}ms
-                    </span>
-                    {lastResult.sns_message_id && (
-                      <span className="px-2 py-0.5 rounded bg-red-500/20 text-red-300">
-                        SNS Sent ({lastResult.latencies_ms.sns_ms}ms)
-                      </span>
-                    )}
-                  </div>
+                <div dir="ltr" className="text-[11px] font-mono text-slate-400 px-1">
+                  S3 {lastResult.latencies_ms.s3_photo_ms}ms · Rekognition{" "}
+                  {lastResult.latencies_ms.rekognition_ms}ms · PDF{" "}
+                  {lastResult.latencies_ms.pdf_s3_ms}ms · DDB{" "}
+                  {lastResult.latencies_ms.ddb_ms}ms
+                  {lastResult.sns_message_id && (
+                    <span className="text-red-400"> · SNS sent</span>
+                  )}
                 </div>
               )}
 
-              {/* Anomaly Badges */}
               {lastResult.flags?.length > 0 && (
                 <div className="space-y-2 bg-red-500/10 border border-red-500/35 rounded-xl p-3">
                   {lastResult.flags.map((f, idx) => (
@@ -583,7 +535,6 @@ export default function LiveKantaPage({
           )}
         </div>
 
-        {/* Thermal Parchi Receipt */}
         {lastResult && (
           <div className="bg-[#111720] border border-[#233042] rounded-2xl p-4">
             <ParchiReceipt

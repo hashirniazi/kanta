@@ -17,6 +17,12 @@ def determine_shift(settings: dict[str, Any], current_dt: datetime | None = None
     return "NIGHT" if (start_h <= hour < end_h) else "DAY"
 
 
+def get_rate_fee(rate: dict[str, Any] | None) -> int:
+    if not rate:
+        return 500
+    return int(rate.get("fee_pkr", rate.get("first_weigh_pkr", 500)))
+
+
 def _make_flag(
     code: str,
     severity: str,
@@ -107,12 +113,10 @@ def evaluate_weigh(
     vtype_key = (vehicle or {}).get("vehicle_type") or "bedford_6w"
     rate = rates.get(vtype_key) or next(iter(rates.values()), {
         "label_en": "6-Wheeler (Bedford / Mazda)",
-        "first_weigh_pkr": 500,
-        "second_weigh_pkr": 200,
-        "night_surcharge_pkr": 100,
+        "fee_pkr": 500,
     })
 
-    night_extra = int(rate.get("night_surcharge_pkr", 0)) if shift == "NIGHT" else 0
+    flat_fee = get_rate_fee(rate)
     mode_norm = (mode_requested or "AUTO").upper()
     baseline_tare = float((vehicle or {}).get("baseline_tare_kg") or 0.0)
 
@@ -122,7 +126,8 @@ def evaluate_weigh(
         gross_kg = round(max(first_w, weight_kg), 2)
         tare_kg = round(min(first_w, weight_kg), 2)
         net_kg = round(gross_kg - tare_kg, 2)
-        fee_pkr = int(rate.get("second_weigh_pkr", 0))
+        # Included in single flat weigh-in fee charged on 1st weigh
+        fee_pkr = 0
         paired_ticket_id = open_ticket.get("ticket_id")
 
         if baseline_tare > 0:
@@ -144,11 +149,9 @@ def evaluate_weigh(
         gross_kg = round(weight_kg, 2)
         tare_kg = 0.0
         net_kg = 0.0
-        fee_pkr = int(rate.get("first_weigh_pkr", 500)) + night_extra
+        fee_pkr = flat_fee
         paired_ticket_id = None
 
-        # Only check tare drift on 1st weigh if weight is near empty baseline band (±25%)
-        # so loaded-first trucks are not misclassified as empty tare anomalies.
         if baseline_tare > 0 and abs(weight_kg - baseline_tare) / baseline_tare <= 0.25:
             drift_pct = abs(weight_kg - baseline_tare) / baseline_tare * 100.0
             if drift_pct > tare_drift_pct_limit:
@@ -168,7 +171,7 @@ def evaluate_weigh(
         gross_kg = round(weight_kg, 2)
         tare_kg = 0.0
         net_kg = round(weight_kg, 2)
-        fee_pkr = int(rate.get("first_weigh_pkr", 500)) + night_extra
+        fee_pkr = flat_fee
         paired_ticket_id = None
 
     if party is not None and fee_pkr > 0:

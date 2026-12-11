@@ -31,9 +31,9 @@
 - **Daily Volume (Est.):** `[TODO: e.g., ~XX trucks/day day shift + ~YY trucks/night after 10 PM]`
 - **Night Operator Cost / Pain Point:** `[TODO: e.g., PKR XX,000/month night-shift munshi salary or missed midnight entries]`
 - **Current Software Pain:** Legacy local desktop app with manual typing, no cloud backup, no automated WhatsApp *khata* breakdown, and zero night-shift camera verification.
-- **Typical Vehicle-Class Weigh Fees (Seeded Defaults — Update With Contact's Exact Numbers):**
-  - Shehzore / Pickup: `PKR 200` (1st/Single), `PKR 100` (2nd)
-  - Tractor Trolley: `PKR 300` (1st/Single), `PKR 150` (2nd)
-  - 6-Wheeler (Bedford / Mazda): `PKR 500` (1st/Single), `PKR 200` (2nd)
-  - 10-Wheeler Dumper: `PKR 800` (1st/Single), `PKR 300` (2nd)
-  - 18/22-Wheeler Trailer: `PKR 1,200` (1st/Single), `PKR 400` (2nd)
+- **Typical Vehicle-Class Flat Weigh Fees (Seeded Defaults — Update With Contact's Exact Numbers):**
+  - Shehzore / Pickup: `PKR 200`
+  - Tractor Trolley: `PKR 300`
+  - 6-Wheeler (Bedford / Mazda): `PKR 500`
+  - 10-Wheeler Dumper: `PKR 800`
+  - 18/22-Wheeler Trailer: `PKR 1,200`
