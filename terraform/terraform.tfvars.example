@@ -1,0 +1,7 @@
+region             = "us-east-1"
+project_name       = "kanta"
+environment        = "prod"
+alert_email        = ""
+enable_ec2_hosting = false
+my_ip_cidr         = ""
+instance_type      = "t3.micro"
