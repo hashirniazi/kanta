@@ -42,14 +42,20 @@
 
 ## 3. Real-World Risk Vectors Discovered & How Kanta Addresses Them
 
-### A. Unattended Scale Tampering via Inspection Manhole / Pit
+### A. Record Loss on Offline Legacy PCs & Duplicate Paper Registers (Primary Contact Pain Point)
+- **Field Insight:** Because the shed runs `LOAD.EXE` strictly on a local offline Windows XP hard drive, a single disk crash or OS corruption risks wiping years of weigh history (21,000+ tickets since early–mid 2022) and unsettled customer balances — forcing staff to maintain a **duplicate handwritten paper register** and repeatedly re-ask drivers for empty vehicle weights (`Tare`).
+- **How Kanta Mitigates It Today (`Amazon S3` + `DynamoDB`):**
+  - **Encrypted Private S3 Vault (`kanta-vault-prod-*`):** Every weighment automatically uploads the raw camera JPEG snapshot and generated 80mm PDF receipt (`s3://.../photos/...` and `s3://.../parchis/...`) with `Block Public Access` enabled and AES-256 encryption at rest, giving the yard zero-maintenance off-site backup.
+  - **Durable Ledger & Fleet Registry (`DynamoDB`):** All tickets (`kanta-weigh-events`), running customer balances (`kanta-parties`), saved per-vehicle empty weights (`baseline_tare_kg` in `kanta-vehicles`), and append-only audit logs (`kanta-audit-log`) persist in replicated cloud tables — replacing paper registers and eliminating repeated manual tare inquiries while keeping physical receipt printing intact at the bay.
+
+### B. Unattended Scale Tampering via Inspection Manhole / Pit
 - **Field Insight:** On unattended rural weighbridges, dishonest actors can climb into the weighbridge inspection **manhole/pit** and physically attach weights or tensioning rigging to the corner load cells to artificially inflate weight readings.
 - **How Kanta Mitigates It Today:**
   - **Tare Drift Detection (`TARE_DRIFT`):** Every weigh-in compares measured weight against the vehicle's stored `baseline_tare_kg` tolerance band; unexpected inflation triggers a **RED** beacon, blocks auto-billing, fires an **AWS SNS** alert, and attaches high-res timestamped S3 camera evidence to the ticket in **Review Queue**.
   - **Immutable Audit Trail:** Every capture, approval, cash settlement, and account edit writes an append-only record to `kanta-audit-log` (unlike `LOAD.EXE`, where `Tare` sits editable beside `F3-Reject`).
 - **Phase 2 Roadmap (Using Existing Hardware):** Subscribe the junction-box serial stream to emit **zero-load idle heartbeat checks** between trucks (alerting via SNS if unloaded baseline drifts >10 kg for >30s, catching pit rigging before a truck even mounts the deck) plus periodic pit/manhole motion snapshots from the second existing CCTV angle.
 
-### B. Rented & Third-Party Trucks Not Owned by One Business
+### C. Rented & Third-Party Trucks Not Owned by One Business
 - **Field Insight:** Material buyers and contractors frequently dispatch **rented trucks** rather than permanent company-owned fleet vehicles — so one truck plate cannot always be hard-bound forever to a single customer account, and billing should follow **whoever ordered that specific load**.
 - **How Kanta Handles It Safely Today:**
   - Because an unfamiliar rented truck plate is not in `kanta-vehicles`, Rekognition flags it as `UNKNOWN_VEHICLE` (`RED` beacon) and holds it in **Review Queue**.
