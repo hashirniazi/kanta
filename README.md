@@ -1,9 +1,8 @@
 # Kanta — 24/7 Trusted-Fleet Weighbridge & Accounts Console
 
-**Track:** AWSome Build Hackathon 1.0 (GIKI) — *Karobar, Redefined* (`01 Orders & Operations` + `02 Customers`)  
-**Live HTTPS Demo:** `https://d1qf11w0v6h9bk.cloudfront.net`  
-**Driver Bay Light:** `https://d1qf11w0v6h9bk.cloudfront.net/bay-display?kanta=KNT-01`  
-**Slip Verification Example:** `https://d1qf11w0v6h9bk.cloudfront.net/verify/KNT01-1001`
+**Result:** **2nd Place (out of 30 teams)** — *AWSome Build Hackathon 1.0* (GIKI × Ninety Nine Technologies)  
+**Tracks:** *Karobar, Redefined* (`01 Orders & Operations` + `02 Customers`)  
+**Demo Routes *(EC2/CloudFront hosting currently paused post-hackathon — relaunchable anytime via Terraform)*:** `/` · `/bay-display?kanta=KNT-01` · `/verify/KNT01-1001`
 
 ---
 
