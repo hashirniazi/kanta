@@ -45,3 +45,8 @@ variable "ssh_cidrs" {
   type        = list(string)
   default     = []
 }
+variable "enable_ha_alb" {
+  description = "When enable_ec2_hosting is true, deploy Multi-AZ ALB + 2 EC2 instances across us-east-1a/1b with SG layering and CloudWatch health alarm."
+  type        = bool
+  default     = true
+}

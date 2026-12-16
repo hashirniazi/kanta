@@ -28,13 +28,16 @@ On the ground, yards still rely on **offline Windows XP + 16-bit DOS terminals**
 ```mermaid
 flowchart LR
     Cam["Browser Webcam / Yard CCTV + Digital Scale"] -->|JPEG + Weight kg| CF["Amazon CloudFront (HTTPS)"]
-    CF --> EC2["FastAPI + React on EC2 t3.micro (Scoped IAM Role)"]
+    CF -->|HTTP :80| ALB["Multi-AZ ALB (kanta-alb-sg)"]
+    ALB -->|us-east-1a / 1b| EC2["2x EC2 t3.micro FastAPI + React (kanta-app-sg)"]
     EC2 -->|1. Immutable Snapshot + 80mm PDF| S3["Amazon S3 (Private Vault)"]
     EC2 -->|2. DetectText ANPR| Rek["Amazon Rekognition"]
     Rek -->|Plate + BBox + Confidence| Rules["Deterministic Rule Engine (Python)"]
     EC2 -->|Ledger, Fleet, Rates, Tickets, Audit| DDB["Amazon DynamoDB (5 Tables)"]
     Rules -->|Clean Pass| Out1["GREEN Beacon + Accounts + Printed Receipt + QR"]
     Rules -->|Flagged| Out2["RED Beacon + Review Queue (HITL) + SNS Alert"]
+    ALB -.->|UnHealthyHostCount >= 1| CW["CloudWatch Alarm"]
+    CW --> SNS
     Out2 --> SNS["Amazon SNS (Owner Email Alerts)"]
 ```
 
@@ -74,7 +77,7 @@ kanta/
 │   └── api.js                   # Fetch client for FastAPI endpoints
 ├── terraform/                   # S3, DynamoDB (5 tables), SNS, scoped IAM role, EC2, CloudFront HTTPS
 ├── demo/plate_cards.html        # Printable & mobile-screen synthetic plate cards + live custom typer
-└── scripts/                     # dev.sh, deploy.sh, watch-logs.sh, destroy.sh
+└── scripts/                     # dev.sh, deploy.sh, watch-logs.sh, ha-failover-test.sh, destroy.sh
 ```
 
 ---
@@ -115,10 +118,15 @@ To verify real-world performance beyond synthetic cards, we tested **10 real-wor
 # Serves built UI + FastAPI on http://localhost:8000
 ```
 
-### Deploy Updates to EC2 + CloudFront
+### Multi-AZ High Availability Deploy & Failover Check (`enable_ha_alb = true`)
 ```bash
-./scripts/deploy.sh           # builds UI, streams bundle over SSH, restarts systemd service
+# In terraform/terraform.tfvars: set enable_ec2_hosting = true, enable_ha_alb = true
+cd terraform && terraform apply -auto-approve && cd ..
+
+./scripts/deploy.sh           # builds UI once, streams bundle to all EC2 nodes, checks ALB rotation
 ./scripts/deploy.sh --reseed  # optional: resets DynamoDB + S3 to clean synthetic demo state
+./scripts/watch-logs.sh 1     # tail live ANSI AWS logs on node #1 (or pass 2 for node #2)
+./scripts/ha-failover-test.sh # continuous /api/health probe showing AZ rotation & failover recovery
 ```
 
 ### Tear Down All AWS Resources After Judging (Zero Ongoing Spend)

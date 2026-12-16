@@ -177,3 +177,24 @@ def test_credit_limit_and_unknown_vehicle_and_low_confidence():
     assert "UNKNOWN_VEHICLE" in codes
     assert "LOW_CONFIDENCE" in codes
     assert res_unk["beacon"] == "RED"
+
+
+def test_health_endpoint_includes_instance_identity(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import config
+    from app.main import app
+    import app.routers.kantas as kantas_router
+
+    config.get_instance_identity.cache_clear()
+    monkeypatch.setattr(
+        kantas_router,
+        "get_instance_identity",
+        lambda: {"instance_id": "local-dev", "availability_zone": "local"},
+    )
+    client = TestClient(app)
+    resp = client.get("/api/health")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "ok"
+    assert isinstance(body["instance_id"], str) and body["instance_id"]
+    assert isinstance(body["availability_zone"], str) and body["availability_zone"]

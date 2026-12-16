@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 import os
+import urllib.request
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,3 +31,31 @@ def now_utc_iso() -> str:
 def format_pkt(dt: datetime | None = None) -> str:
     target = dt or now_pkt()
     return target.strftime("%Y-%m-%d %H:%M:%S PKT")
+
+
+@lru_cache(maxsize=1)
+def get_instance_identity() -> dict[str, str]:
+    """Fetch EC2 instance-id and AZ via IMDSv2; fall back cleanly offline."""
+    try:
+        token_req = urllib.request.Request(
+            "http://169.254.169.254/latest/api/token",
+            method="PUT",
+            headers={"X-aws-ec2-metadata-token-ttl-seconds": "21600"},
+        )
+        with urllib.request.urlopen(token_req, timeout=0.4) as resp:
+            token = resp.read().decode("utf-8").strip()
+
+        def _meta(path: str) -> str:
+            req = urllib.request.Request(
+                f"http://169.254.169.254/latest/meta-data/{path}",
+                headers={"X-aws-ec2-metadata-token": token},
+            )
+            with urllib.request.urlopen(req, timeout=0.4) as r:
+                return r.read().decode("utf-8").strip()
+
+        return {
+            "instance_id": _meta("instance-id") or "local-dev",
+            "availability_zone": _meta("placement/availability-zone") or "local",
+        }
+    except Exception:
+        return {"instance_id": "local-dev", "availability_zone": "local"}

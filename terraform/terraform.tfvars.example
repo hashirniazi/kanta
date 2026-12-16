@@ -3,6 +3,7 @@ project_name       = "kanta"
 environment        = "prod"
 alert_email        = ""
 enable_ec2_hosting = false
+enable_ha_alb      = true
 my_ip_cidr         = ""
 ssh_cidrs          = []
 instance_type      = "t3.micro"

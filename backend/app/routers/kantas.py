@@ -2,7 +2,7 @@ from typing import Any
 
 from fastapi import APIRouter
 
-from app.config import AWS_REGION, DDB_PREFIX, S3_BUCKET, SNS_TOPIC_ARN, format_pkt
+from app.config import AWS_REGION, DDB_PREFIX, S3_BUCKET, SNS_TOPIC_ARN, format_pkt, get_instance_identity
 from app.deps import db, require_settings
 from app.logger import log_action
 from app.models import RatesReplaceIn, SettingsPatchIn
@@ -13,6 +13,7 @@ router = APIRouter(prefix="/api", tags=["kantas"])
 
 @router.get("/health")
 def health() -> dict[str, Any]:
+    ident = get_instance_identity()
     return {
         "status": "ok",
         "mode": "aws-live",
@@ -20,6 +21,8 @@ def health() -> dict[str, Any]:
         "s3_bucket": S3_BUCKET,
         "ddb_prefix": DDB_PREFIX,
         "sns_configured": bool(SNS_TOPIC_ARN),
+        "instance_id": ident["instance_id"],
+        "availability_zone": ident["availability_zone"],
         "timestamp_pkt": format_pkt(),
     }
 

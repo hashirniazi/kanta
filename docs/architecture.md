@@ -7,16 +7,26 @@
 ```mermaid
 flowchart LR
     Cam["Yard Webcam / CCTV + Digital Scale"] -->|JPEG + Weight kg| CF["Amazon CloudFront (HTTPS)"]
-    CF --> API["FastAPI on EC2 t3.micro (Scoped IAM Role)"]
+    CF -->|HTTP :80| ALB["Application Load Balancer (kanta-alb-sg)"]
+    ALB -->|us-east-1a| EC2A["EC2 #1 FastAPI (kanta-app-sg)"]
+    ALB -->|us-east-1b| EC2B["EC2 #2 FastAPI (kanta-app-sg)"]
+    EC2A --> API["Stateless App + Rule Engine (IMDSv2 /api/health)"]
+    EC2B --> API
     API -->|1. Immutable Proof| S3["Amazon S3 (Private Vault)"]
     API -->|2. DetectText OCR| Rek["Amazon Rekognition"]
-    Rek -->|Text Tokens + BBox + Confidence| Rules["Deterministic Python Rule Engine"]
-    API -->|Read Fleet, Flat Rates, Limits, Tickets| DDB["Amazon DynamoDB (5 Tables)"]
-    Rules -->|3a. Clean Pass| Print["GREEN Beacon + Accounts Ledger + 80mm PDF Receipt"]
-    Rules -->|3b. Any Flag Fails| Hold["RED Beacon + Review Queue (HITL)"]
-    Hold -->|Owner Alert| SNS["Amazon SNS (Email)"]
+    API -->|Fleet, Rates, Ledgers, Tickets| DDB["Amazon DynamoDB (5 Tables)"]
+    API -->|3a. Clean Pass| Print["GREEN Beacon + Accounts Ledger + 80mm PDF"]
+    API -->|3b. Flagged| Hold["RED Beacon + Review Queue (HITL)"]
+    ALB -.->|UnHealthyHostCount >= 1| CW["CloudWatch Alarm"]
+    CW -->|Target Health Alert| SNS["Amazon SNS (Email)"]
+    Hold -->|Owner Red-Flag Alert| SNS
     Print --> S3
 ```
+
+### Multi-AZ High Availability & CloudWatch Self-Check (`enable_ha_alb = true`)
+- **Active-Active Multi-AZ Compute:** Provisions `kanta-app-1` (`us-east-1a`) and `kanta-app-2` (`us-east-1b`) behind an internet-facing Application Load Balancer (`kanta-alb`) checking `GET /api/health` every `15s` (`healthy/unhealthy threshold = 2`).
+- **Two-Layer Security Group Isolation:** Layer 1 (`kanta-alb-sg`) accepts HTTP `:80` from the internet/CloudFront; Layer 2 (`kanta-app-sg`) accepts HTTP `:80` **only from `kanta-alb-sg`** (direct public HTTP access to EC2 IPs times out).
+- **IMDSv2 Node Identification & Observability:** `/api/health` includes EC2 `instance_id` and `availability_zone` (via IMDSv2, falling back to `local-dev` locally) for live target rotation and `./scripts/ha-failover-test.sh` failover verification, while a CloudWatch Alarm on `UnHealthyHostCount >= 1` notifies `kanta-alerts` via SNS.
 
 ## 2. Deterministic Weigh-In State Machine
 
