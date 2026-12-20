@@ -2,7 +2,6 @@
 
 **Result:** **2nd Place (out of 30 teams)** — *AWSome Build Hackathon 1.0* (GIKI × Ninety Nine Technologies)  
 **Tracks:** *Karobar, Redefined* (`01 Orders & Operations` + `02 Customers`)  
-**Demo Routes *(EC2/CloudFront hosting currently paused post-hackathon — relaunchable anytime via Terraform)*:** `/` · `/bay-display?kanta=KNT-01` · `/verify/KNT01-1001`
 
 ---
 
